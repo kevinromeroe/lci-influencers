@@ -34,8 +34,10 @@ for c in camp["creators"]:
         if q:
             # Solo suben: la cifra más alta entre la publicada (OptiPlex) y la de la config (lectura manual)
             cfg = p.get("metrics") or {}
-            p["metrics"] = {k: max(q.get(k) or 0, cfg.get(k) or 0) for k in ("views", "likes", "comments", "shares", "saves")
-                            if q.get(k) is not None or cfg.get(k) is not None}
+            # Se parte de la config para no perder lo que solo está ahí (clics en el enlace de las ráfagas)
+            p["metrics"] = {**cfg, **{k: max(q.get(k) or 0, cfg.get(k) or 0)
+                                      for k in ("views", "likes", "comments", "shares", "saves")
+                                      if q.get(k) is not None or cfg.get(k) is not None}}
             if q.get("aprox"):
                 p["aprox"] = list(q["aprox"])
 

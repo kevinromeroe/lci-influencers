@@ -10,256 +10,295 @@
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <style>
-/* Layout: un reporte por influencer. Banda con selector → identidad + publicación (red, formato, fecha) → franja de 6 indicadores → conclusiones a todo el ancho → gráfico a todo el ancho → conversación a todo el ancho. */
+/* Estructura del reporte de Juan Food Time (barra superior fija, título grande, tarjetas con su lectura,
+   secciones con encabezado) con la paleta de LCI: los colores son los mismos del reporte publicado. */
 :root{
   --bg:#EDF0F4; --paper:#FFFFFF; --ink:#172131; --muted:#5D6878; --line:#D6DCE4; --soft:#F4F6F9; --bar:#9AA7B8;
   --navy:#14284B; --navy-2:#1D3866; --on-navy:#FFFFFF; --on-navy-muted:#AEBBD0;
-  --accent:#1F6FD1; --accent-soft:#E2ECFA;
+  --accent:#1F6FD1; --accent-soft:#E2ECFA; --on-accent:#FFFFFF;
   --pos:#1F6FD1; --neu:#B7C3D3; --neg:#D9822B;
-  --good:#1E7B45; --warn:#B4570B;
-  --font:"Archivo", Arial, "Helvetica Neue", sans-serif;
+  --good:#1E7B45; --warn:#B4570B; --hi:#14284B;
+  --shadow:0 1px 2px rgba(20,40,75,.05),0 6px 20px rgba(20,40,75,.05);
+  --r:22px; --font:"Plus Jakarta Sans",system-ui,"Segoe UI",sans-serif;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0E1420; --paper:#161E2C; --ink:#E6EBF2; --muted:#9AA6B6; --line:#2A3446; --soft:#1B2435; --bar:#55647C;
   --navy:#0A1630; --navy-2:#16284A; --on-navy:#FFFFFF; --on-navy-muted:#8FA0BD;
-  --accent:#6AA8F0; --accent-soft:#1C2E4A;
-  --pos:#6AA8F0; --neu:#4A5872; --neg:#F0A04B;
-  --good:#5CC48A; --warn:#F0A04B; color-scheme:dark}}
+  --accent:#6AA8F0; --accent-soft:#1C2E4A; --on-accent:#0E1420;
+  --pos:#6AA8F0; --neu:#4A5872; --neg:#F0A04B; --good:#5CC48A; --warn:#F0A04B; --hi:#16284A;
+  --shadow:none; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0E1420; --paper:#161E2C; --ink:#E6EBF2; --muted:#9AA6B6; --line:#2A3446; --soft:#1B2435; --bar:#55647C;
   --navy:#0A1630; --navy-2:#16284A; --on-navy:#FFFFFF; --on-navy-muted:#8FA0BD;
-  --accent:#6AA8F0; --accent-soft:#1C2E4A;
-  --pos:#6AA8F0; --neu:#4A5872; --neg:#F0A04B;
-  --good:#5CC48A; --warn:#F0A04B; color-scheme:dark}
+  --accent:#6AA8F0; --accent-soft:#1C2E4A; --on-accent:#0E1420;
+  --pos:#6AA8F0; --neu:#4A5872; --neg:#F0A04B; --good:#5CC48A; --warn:#F0A04B; --hi:#16284A;
+  --shadow:none; color-scheme:dark}
 
 *{box-sizing:border-box}
-body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--font);margin:0}
-.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.in{max-width:1180px;margin:0 auto}
-h1,h2{margin:0;text-wrap:balance}
-p{margin:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--font)}
+h1,h2,h3,p,ul{margin:0}
+ul{padding:0;list-style:none}
 a{color:var(--accent)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .num{font-variant-numeric:tabular-nums}
+.good{color:var(--good)} .warn{color:var(--warn)}
 
-/* Banda con selector */
-.band{background:var(--navy);color:var(--on-navy);padding-block:18px 0}
-.band .in{display:grid;gap:14px}
-.bar{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}
-.brand{display:flex;flex-direction:column;gap:2px}
-.brand b{font:700 15px var(--font);font-stretch:85%}
-.brand span{font-size:12.5px;color:var(--on-navy-muted)}
-.pdf{font:600 13px var(--font);color:var(--navy);background:var(--on-navy);border:0;border-radius:3px;padding:8px 14px;cursor:pointer}
-.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
-.tab{display:flex;align-items:center;gap:10px;font:600 14px var(--font);color:var(--on-navy-muted);background:transparent;border:0;border-radius:6px 6px 0 0;padding:10px 16px 12px;cursor:pointer;white-space:nowrap}
-.tab:hover{color:var(--on-navy);background:var(--navy-2)}
-.tab[aria-selected="true"]{background:var(--bg);color:var(--ink)}
-.av{border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--navy-2);color:var(--on-navy);flex:none}
-.tab .av{width:28px;height:28px;font-size:11px}
-.tab[aria-selected="true"] .av{background:var(--accent);color:#fff}
+/* Barra superior */
+.top{position:sticky;top:0;z-index:9;background:var(--navy);color:var(--on-navy);
+  padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+.top-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:22px;padding-block:12px}
+.brandlogo{height:38px;width:auto;flex:none;filter:invert(1);mix-blend-mode:screen}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1 1 auto;min-width:0;padding:3px}
+.tab{flex:none;display:inline-flex;align-items:center;gap:8px;background:transparent;border:0;border-radius:12px;color:var(--on-navy);font:500 14px var(--font);padding:8px 13px 8px 9px;cursor:pointer;white-space:nowrap}
+.tab:hover{background:var(--navy-2)}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--on-accent);font-weight:700}
+.tab:focus-visible{outline-color:var(--on-navy);outline-offset:0}
+.tab .av{width:26px;height:26px}
+.top-r{display:flex;align-items:center;gap:10px;flex:none}
+.period{border:1px solid var(--on-navy-muted);border-radius:12px;padding:8px 13px;font-size:13.5px;white-space:nowrap}
+.pdf{background:var(--on-navy);color:#14284B;text-decoration:none;border-radius:12px;padding:10px 15px;font:700 13.5px var(--font);white-space:nowrap}
+.pdf:focus-visible{outline-color:var(--on-navy)}
+.av{border-radius:50%;display:grid;place-items:center;overflow:hidden;background:var(--accent-soft);color:var(--accent);font-weight:700;flex:none}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
 
-main{padding-block:22px 40px}
-main .in{display:grid;gap:16px}
+/* Página */
+.page{padding:30px max(16px,env(safe-area-inset-right,0px)) 56px max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.wrap > *{min-width:0}
+.hero{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:4px}
+.hero .av{width:84px;height:84px;font-size:24px;box-shadow:0 0 0 3px var(--paper),0 0 0 4px var(--line)}
+.hero-t{flex:1 1 320px;min-width:0;display:grid;gap:8px}
+.hero h1{font-size:clamp(28px,4vw,42px);line-height:1.12;font-weight:800;letter-spacing:-.02em;text-wrap:balance;display:flex;align-items:center;flex-wrap:wrap;gap:.15em .32em}
+.hero h1 mark{background:var(--accent-soft);color:inherit;padding:0 .16em;border-radius:8px}
+.hero h1 img{width:1.55em;height:1.55em;border-radius:50%;object-fit:cover;background:#fff}
+.sub{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;color:var(--muted)}
+.sub b{color:var(--ink)}
+.niche{font-weight:600;font-size:13px;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:3px 12px}
+.sec{display:grid;gap:3px;margin-top:16px}
+.sec h2{font-size:22px;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+.sec p{max-width:100ch;color:var(--muted)}
 
-/* Identidad + publicación */
-.who{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px}
-.id{display:flex;align-items:center;gap:16px;min-width:0}
-.id .av{width:72px;height:72px;font-size:22px;background:var(--accent);color:#fff;box-shadow:0 0 0 3px var(--paper),0 0 0 5px var(--accent)}
-.id .av.all{box-shadow:0 0 0 3px var(--paper),0 0 0 4px var(--line);background:#fff}
-.tab .av{box-shadow:0 0 0 2px var(--navy-2)}
-.tab[aria-selected="true"] .av{box-shadow:0 0 0 2px var(--accent)}
-.who h2{font-size:clamp(28px,4.4vw,44px);font-weight:800;font-stretch:80%;line-height:.95}
-.av img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.card{background:var(--paper);border-radius:var(--r);box-shadow:var(--shadow);padding:24px;min-width:0}
+.card h3{font-size:18px;font-weight:700;letter-spacing:-.01em}
+.hint{font-size:13.5px;color:var(--muted);margin-top:4px}
+.hint b{color:var(--accent)}
+.callout{background:var(--soft);border-radius:16px;padding:14px 18px;margin-top:18px;font-size:14px}
+.duo{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
 
-/* Encabezado del reporte */
-.top{background:var(--paper);border-bottom:1px solid var(--line);padding-block:20px}
-.toprow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 28px}
-.title{display:flex;align-items:center;gap:18px;min-width:0}
-.brandlogo{height:40px;width:auto;flex:none;mix-blend-mode:multiply}
-.by .sep{width:1px;height:32px;background:var(--line)}
-@media (max-width:620px){.by{width:100%;justify-content:space-between}.by .sep{display:none}}
-.kicker{font:600 14px var(--font);color:var(--accent)}
-.rt{font-size:clamp(26px,3.6vw,38px);font-weight:800;font-stretch:78%;line-height:1;letter-spacing:-.005em;margin:0}
-.period{font-size:14px;color:var(--muted)}
-.by{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.top .pdf{background:var(--navy);color:var(--on-navy);text-decoration:none;display:inline-block}
-a.pub{text-decoration:none;color:inherit}
-.band{padding-block:10px 0}
-.who .sub{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--muted);margin-top:6px;align-items:center}
-.who .sub b{color:var(--ink);font-weight:600}
-.niche{font:600 12.5px var(--font);background:var(--accent-soft);color:var(--accent);border-radius:99px;padding:3px 11px;white-space:nowrap}
-.pub{display:flex;align-items:center;gap:12px;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 14px 10px 10px}
-.net{width:38px;height:38px;border-radius:9px;display:grid;place-items:center;flex:none}
-.net.ig{background:linear-gradient(45deg,#F58529,#DD2A7B 55%,#8134AF)}
-.net.fb{background:#1877F2}
-.net.tt{background:#111}
-.net.yt{background:#FF0000}
+/* Cifras principales, cada una con su lectura */
+.kpis{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:16px}
+.kpi{display:grid;gap:12px;align-content:start;padding:22px}
+.kpi .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.kpi .k{font-weight:500}
+.ic{width:34px;height:34px;border-radius:10px;background:var(--bg);display:grid;place-items:center;flex:none}
+.ic svg{width:16px;height:16px}
+.kpi .v{font-size:clamp(26px,2.5vw,36px);font-weight:800;line-height:1;letter-spacing:-.02em}
+.kpi .d{font-size:13px;color:var(--muted)}
+.kpi .ins{font-size:13px;line-height:1.45;border-top:1px solid var(--line);padding-top:10px}
+.kpi.hi{background:var(--hi);color:var(--on-navy)}
+.kpi.hi .d{color:var(--on-navy-muted)}
+.kpi.hi .ic{background:rgba(255,255,255,.14)}
+.kpi.hi .ins{border-top-color:rgba(255,255,255,.22)}
+
+/* Cifras de apoyo */
+.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}
+.mini .card{padding:16px 20px;display:grid;gap:2px;align-content:start;border-radius:18px}
+.mini .k{font-size:13px;color:var(--muted)}
+.mini .v{font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1.25}
+.mini .d{font-size:12.5px;color:var(--muted)}
+
+/* Ejecución */
+.exec{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 28px;align-items:center}
+.exec .v{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.meter{display:block;height:12px;border-radius:99px;background:var(--bg);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:99px;background:var(--accent)}
+.exec p{margin-top:8px;font-size:14px;color:var(--muted)}
+.exec p b{color:var(--ink)}
+
+/* Valor generado frente a inversión */
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) 92px;gap:20px;align-items:center;padding:15px 0;border-top:1px solid var(--line)}
+.legend + .crow{margin-top:14px}
+.crow:last-of-type{padding-bottom:0}
+.cname{display:flex;align-items:center;gap:12px;min-width:0}
+.cname .av{width:46px;height:46px}
+.cname > span:last-child{min-width:0}
+.cname small{display:block;font-size:12.5px;color:var(--muted)}
+.go{font:700 15px/1.3 var(--font);color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.go:hover{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.bars{display:grid;gap:6px}
+.b{display:grid;grid-template-columns:minmax(0,1fr) 72px;gap:10px;align-items:center;font-size:13px;font-weight:600}
+.b .track{height:10px;border-radius:99px;background:var(--bg)}
+.b .fill{display:block;height:100%;border-radius:99px;min-width:3px}
+.fill.emv{background:var(--accent)} .fill.inv{background:var(--bar)}
+.res{justify-self:end;text-align:right}
+.res b{display:block;font-size:20px;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.res small{font-size:12px;color:var(--muted)}
+
+/* Redes */
+.net{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none}
+.net.ig{background:linear-gradient(45deg,#F58529,#DD2A7B 55%,#8134AF)} .net.fb{background:#1877F2} .net.tt{background:#111} .net.yt{background:#FF0000}
 .net svg{width:22px;height:22px}
-.pub b{display:block;font-size:14px}
-.pub span{font-size:12.5px;color:var(--muted)}
-/* Publicaciones agrupadas por entrega o fecha */
-.pubs h2 small{font-size:14px;font-weight:400;color:var(--muted);margin-left:6px}
-.pg{display:grid;grid-template-columns:190px minmax(0,1fr);gap:10px 20px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
-.pg:first-of-type{border-top:0;padding-top:4px}
-.pd b{display:block;font-size:15px}
-.pd span{font-size:13px;color:var(--muted)}
+.nrow{padding:16px 0;border-top:1px solid var(--line);display:grid;gap:12px}
+.nrow:first-of-type{margin-top:14px}
+.nrow:last-of-type{padding-bottom:0}
+.nh{display:flex;align-items:center;gap:12px}
+.nh b{display:block}
+.nh small{font-size:12.5px;color:var(--muted)}
+.ng{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ng b{display:block;font-size:18px;font-weight:800;letter-spacing:-.02em}
+.ng span{font-size:12.5px;color:var(--muted)}
+
+/* Hallazgos */
+.finds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.find{display:grid;gap:8px;align-content:start}
+.find .v{font-size:40px;font-weight:800;line-height:1.05;letter-spacing:-.03em;color:var(--accent)}
+.find p{font-size:14px}
+.find.hi{background:var(--hi);color:var(--on-navy)}
+.find.hi .v{color:var(--on-navy)}
+.concl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 36px}
+.concl li{padding-top:14px;border-top:2px solid var(--accent);font-size:14.5px;line-height:1.55}
+
+/* Publicaciones y acuerdo */
+.pg{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px 20px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.pg:first-of-type{margin-top:14px}
+.pg:last-of-type{padding-bottom:0}
+.pd b{display:block}
+.pd span{display:block;font-size:12.5px;line-height:1.4;color:var(--muted)}
 .pl{display:flex;flex-wrap:wrap;gap:8px}
-.pl .pub{padding:6px 12px 6px 6px;gap:10px}
-.pl .net{width:30px;height:30px;border-radius:7px}
-.pl .net svg{width:17px;height:17px}
-.pl .pub:hover{border-color:var(--accent)}
-@media (max-width:620px){.pg{grid-template-columns:1fr}}
+.pub{display:inline-flex;align-items:center;gap:10px;background:var(--soft);border-radius:12px;padding:6px 14px 6px 6px;font-weight:600;font-size:14px;color:inherit;text-decoration:none}
+.pub:hover{background:var(--accent-soft)}
+.pub .net{width:30px;height:30px;border-radius:8px}
+.pub .net svg{width:17px;height:17px}
+.facts{display:grid;gap:8px;margin-top:16px}
+.facts div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;background:var(--soft);border-radius:12px;padding:10px 14px;font-size:14px}
+.facts b{font-weight:800;white-space:nowrap}
+.prog{margin-top:18px;display:grid;gap:8px;font-size:14px}
 
-/* Indicadores */
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--paper);border:1px solid var(--line);border-radius:6px;overflow:hidden}
-.kpi{padding:14px 16px;display:grid;gap:4px;align-content:start;border-right:1px solid var(--line);min-width:0}
-.kpi:nth-child(4n){border-right:0}
-.kpi:nth-child(n+5){border-top:1px solid var(--line)}
-.meter{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:2px}
-.kpi.wide{grid-column:span 2}
-.exec{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:18px 22px;margin-bottom:14px}
-.exec .l{display:block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
-.exec .v{display:block;font-size:30px;font-weight:700;color:var(--navy);line-height:1.15}
-.exec .bar{display:grid;gap:8px}
-.exec .meter{height:10px;border-radius:5px}
-.exec .d{font-size:14px;color:var(--ink)}
-.meter i{display:block;height:100%;background:var(--navy)}
-.kpi .l{font-size:12.5px;color:var(--muted)}
-.kpi .v{font:700 26px/1.05 var(--font);font-stretch:85%}
-.kpi .d{font-size:12px;color:var(--muted)}
-.kpi.money{background:var(--soft)}
-.v.warn{color:var(--warn)} .v.good{color:var(--good)} .v .warn{color:var(--warn)} .v .good{color:var(--good)}
-
-.panel{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:18px 22px;display:grid;gap:12px;align-content:start;min-width:0}
-.panel h2{font-size:16px;font-weight:700}
-.hint{font-size:12.5px;color:var(--muted)}
-
-.concl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 32px}
-.concl li{display:grid;grid-template-columns:8px minmax(0,1fr);gap:12px;align-items:baseline;font-size:14.5px;line-height:1.5}
-.concl li::before{content:"";width:8px;height:8px;background:var(--accent)}
-
-.chart{overflow-x:auto}
-.chart svg{display:block;width:100%;min-width:560px;height:auto}
+/* Gráfica de reels */
+.chart{overflow-x:auto;margin-top:14px}
+.chart svg{display:block;width:100%;min-width:600px;height:auto}
 .chart .org{fill:var(--bar)} .chart .paid{fill:var(--accent)}
-.chart .vl{font:12px var(--font);fill:var(--muted);paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}
+.chart text{font-family:var(--font)}
+.chart .vl{font-size:12px;fill:var(--muted);paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}
 .chart .pv{fill:var(--accent);font-weight:700}
-.chart .xl{font:11.5px var(--font);fill:var(--muted)}
+.chart .xl{font-size:11.5px;fill:var(--muted)}
 .chart .med{stroke:var(--ink);stroke-width:1;stroke-dasharray:4 4;opacity:.55}
-.chart .ml{font:600 11.5px var(--font);fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:4px}
+.chart .ml{font-size:11.5px;font-weight:600;fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:4px}
 .chart .axis{stroke:var(--line)}
-.chart .mk{fill:var(--navy)} .chart .mkt{font:700 10.5px var(--font);fill:var(--on-navy)}
-.why{list-style:none;margin:0;padding:12px 0 0;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 24px}
-.why li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;font-size:13px;color:var(--muted)}
-.why b{display:block;color:var(--ink);font-size:13.5px}
-.why .m{width:20px;height:20px;border-radius:50%;background:var(--navy);color:var(--on-navy);font:700 10.5px/20px var(--font);text-align:center}
+.chart .mk{fill:var(--navy-2)} .chart .mkt{font-size:10.5px;font-weight:700;fill:var(--on-navy)}
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:16px}
+.why li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;background:var(--soft);border-radius:16px;padding:14px 16px;font-size:13.5px}
+.why b{display:block}
+.why .m{width:22px;height:22px;border-radius:50%;background:var(--navy-2);color:var(--on-navy);font:700 11px/22px var(--font);text-align:center}
 
 /* Conversación */
-.talk{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px}
-.score{display:grid;gap:10px;align-content:start}
-.score .big{font:800 40px/1 var(--font);font-stretch:80%;color:var(--pos)}
-.score .big small{font:600 14px var(--font);color:var(--muted);margin-left:6px}
-.balbar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--line);gap:2px}
-.balbar i{display:block;height:100%}
-.balbar .p{background:var(--pos)} .balbar .u{background:var(--neu)} .balbar .x{background:var(--neg)}
-.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--muted)}
-.legend b{color:var(--ink)}
-.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:0}
-.dot.p{background:var(--pos)} .dot.u{background:var(--neu)} .dot.x{background:var(--neg)}
-.quotes{list-style:none;margin:0;padding:0;display:grid}
-.quotes li{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:12px;align-items:baseline;padding:10px 0;border-top:1px solid var(--line);font-size:14.5px}
-.quotes li:first-child{border-top:0;padding-top:0}
-.quotes .rk{font-weight:700;color:var(--accent)}
-.quotes li span{font-size:12.5px;color:var(--muted);white-space:nowrap}
-.quotes li span b{color:var(--ink);font-size:14px}
+.score{font-size:42px;font-weight:800;line-height:1.1;letter-spacing:-.03em;color:var(--pos);margin-top:12px}
+.balbar{display:flex;gap:2px;height:12px;border-radius:99px;overflow:hidden;margin-top:12px}
+.balbar i{display:block}
+.p{background:var(--pos)} .u{background:var(--neu)} .x{background:var(--neg)}
+.quotes{display:grid;margin-top:10px}
+.quotes li{padding:13px 0;border-top:1px solid var(--line)}
+.quotes li:first-child{border-top:0}
+.quotes li:last-child{padding-bottom:0}
+.quotes q{display:block;font-weight:600;line-height:1.4;quotes:"“" "”"}
+.quotes small{font-size:13px;color:var(--muted)}
 
-/* Pestaña "Todas las publicaciones" */
-.tab .av.all{background:var(--navy-2)}
-.tab[aria-selected="true"] .av.all{background:var(--navy);color:var(--on-navy)}
-.id .av.all{background:var(--navy);color:var(--on-navy)}
-.av svg{width:55%;height:55%}
-.tw{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th{text-align:left;font:600 12.5px var(--font);color:var(--muted);padding:0 10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
-td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
-tr:last-child td{border-bottom:0}
-.r{text-align:right;white-space:nowrap}
-td.rk{font-weight:700;color:var(--accent);width:32px}
-.cell{display:flex;align-items:center;gap:10px;min-width:0}
-.cell .av{width:32px;height:32px;font-size:12px;background:var(--accent);color:#fff}
-.cell .net{width:26px;height:26px;border-radius:7px}
-.cell .net svg{width:15px;height:15px}
-.cell b{display:block}
-.cell small{display:block;font-size:12.5px;color:var(--muted)}
-.go{font:600 13px var(--font);color:var(--accent);background:none;border:0;padding:0;cursor:pointer;text-align:left}
-.go:hover{text-decoration:underline}
-.netrow{display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr)) minmax(0,1.8fr);gap:12px 20px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
-.netrow:first-of-type{border-top:0;padding-top:0}
-.netrow .net{width:44px;height:44px;border-radius:10px}
-.netrow .net svg{width:24px;height:24px}
-.netrow div{display:grid}
-.netrow .l{font-size:12.5px;color:var(--muted)}
-.netrow .v{font:700 20px/1.1 var(--font);font-stretch:85%}
-.split{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted)}
-.split b{color:var(--ink);font-size:15px}
-@media (max-width:760px){.netrow{grid-template-columns:auto repeat(2,minmax(0,1fr))}}
+/* Tablas */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:14px;margin-top:14px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:11px 12px;text-align:left;vertical-align:middle}
+th{background:var(--soft);font-size:12.5px;font-weight:700}
+td{border-top:1px solid var(--line)}
+th.r,td.r{text-align:right;white-space:nowrap}
+tr.top1 td{background:var(--accent-soft)}
+.cell{display:flex;align-items:center;gap:10px;min-width:150px}
+.cell .av{width:32px;height:32px}
+.cell .net{width:28px;height:28px;border-radius:8px}
+.cell .net svg{width:16px;height:16px}
+.cell small,td small{display:block;font-size:12px;color:var(--muted)}
+.cell .go{font-size:13.5px}
+footer{font-size:13px;color:var(--muted);padding-top:8px}
 
-footer{font-size:12px;color:var(--muted);padding-top:6px}
-
-@media (max-width:760px){
-  .concl,.talk{grid-template-columns:1fr}
-  .why{grid-template-columns:1fr}
-}
-@media (max-width:520px){
+@media (max-width:1080px){
   .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .exec{grid-template-columns:1fr;gap:10px;padding:16px}
-  .kpi{border-right:1px solid var(--line)!important;border-top:0!important}
-  .kpi:nth-child(2n){border-right:0!important}
-  .kpi:nth-child(n+3){border-top:1px solid var(--line)!important}
-  .kpi .v{font-size:22px}
-  .panel{padding:16px}
-  .id .av{width:52px;height:52px;font-size:18px}
+  .kpis.odd .kpi.hi{grid-column:1 / -1}
+  .duo,.finds{grid-template-columns:minmax(0,1fr)}
+  .period{display:none}
+}
+@media (max-width:760px){
+  .top-in{flex-wrap:wrap;justify-content:space-between;gap:10px 16px;padding-block:10px 8px}
+  .brandlogo{height:32px}
+  .tabs{order:3;flex-basis:100%}
+  .page{padding-top:22px}
+  .hero{gap:14px}
+  .hero .av{width:60px;height:60px}
+  .card{padding:20px}
+  .concl{grid-template-columns:minmax(0,1fr)}
+  .pg{grid-template-columns:minmax(0,1fr)}
+  .pd span{display:inline}
+  .crow{grid-template-columns:minmax(0,1fr) auto;gap:10px 14px}
+  .crow .bars{grid-column:1 / -1;grid-row:2}
+  .exec{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:430px){
+  .kpi{padding:16px;border-radius:18px}
+  .kpi .ic{display:none}
+  .mini{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .mini .card{padding:14px 16px}
 }
 @page{size:A4 landscape;margin:8mm}
 @media print{
-  body{-webkit-print-color-adjust:exact;print-color-adjust:exact;font-size:12px}
-  .top .pdf,.band{display:none}
-  .band{padding-block:12px}
-  main{padding-block:12px 0}
-  .panel{break-inside:avoid}
+  body{-webkit-print-color-adjust:exact;print-color-adjust:exact;background:#fff}
+  /* El PDF conserva la barra con el logo de la agencia y el período, sin pestañas ni botón */
+  .top{position:static;border-radius:14px;padding:0 18px}
+  .top-in{justify-content:space-between}
+  .tabs,.pdf{display:none}
+  .period{display:inline-block}
+  .page{padding:16px 2px 0}
+  /* En bloque (no en cuadrícula) Chromium respeta los cortes: ninguna tarjeta se parte entre páginas */
+  .wrap{display:block}
+  .wrap > * + *{margin-top:14px}
+  .kpis,.mini,.duo,.finds,.hero,.sec,tr{break-inside:avoid}
+  .sec{display:block}
+  .card{padding:16px 20px}
+  .mini{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+  .mini .card{padding:12px 14px}
+  .duo{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+  .tw,.chart{overflow:visible}
+  .chart{margin-top:4px}
+  .chart svg{min-width:0;height:205px}
+  .callout{padding:8px 14px;margin-top:8px}
+  .why{margin-top:8px}
+  table{font-size:11.5px}
+  th,td{padding:8px 7px}
+  .cell{min-width:0}
+  .card{break-inside:avoid;box-shadow:none;border:1px solid var(--line)}
+  .kpis{grid-template-columns:repeat(var(--n,5),minmax(0,1fr))}
+  .kpis.odd .kpi.hi{grid-column:auto}
+  .sec{break-after:avoid}
 }
 </style>
 </head>
 <body>
-<header class="top gut">
-  <div class="in toprow">
-    <div class="title">
-      <h1 class="rt">Reporte de campaña de influencers</h1>
-    </div>
-    <div class="by">
-      <img class="brandlogo" src="../assets/logo-felipe-agency.png" alt="Felipe Agency">
-      <span class="sep" aria-hidden="true"></span>
-      <a class="pdf" id="pdf" href="pdf/todas.pdf" download>Descargar PDF</a>
-    </div>
+<header class="top">
+  <div class="top-in">
+    <img class="brandlogo" src="../assets/logo-felipe-agency.png" alt="Felipe Agency">
+    <div class="tabs" role="tablist" aria-label="Secciones del reporte" id="tabs"></div>
+    <div class="top-r"><span class="period" id="period"></span><a class="pdf" id="pdf" href="pdf/todas.pdf" download>Descargar PDF</a></div>
   </div>
 </header>
-<nav class="band gut" aria-label="Pestañas del reporte">
-  <div class="in">
-    <div class="tabs" role="tablist" aria-label="Vista" id="tabs"></div>
-  </div>
-</nav>
-
-<main class="gut">
-  <div class="in" id="view" role="tabpanel"></div>
-</main>
+<main class="page"><div class="wrap" id="view" role="tabpanel"></div></main>
 
 <script>
-function ax(o,k){return (o&&o.aprox&&o.aprox.indexOf(k)>=0)?'≈':'';}
-
 (function(){
-  // DATA la genera scripts/build_reporte.py con pipeline/metrics.py: aquí solo se formatea.
-  var DATA = {"campaign":{"id":"2026-10","name":"Reels pagados de octubre 2026","captured_on":"2026-11-26"},"values":{"like":7200,"comment":10500,"share":12350,"save":13560},"creators":[{"id":"estebango","handle":"estebango__","name":"Esteban Go","summary":true,"niche":"Diseño de interiores y arquitectura","followers":509073,"avatar":"estebango__.jpg","posts":[{"id":"DeMoyRYOinH","net":"ig","netName":"Instagram","format":"Reel","date":"7 oct 2026","url":"https://www.instagram.com/reel/DeMoyRYOinH/","type":"Colaboración pagada","pay":8904056,"source":null,"views":85900,"likes":4900,"comments":42,"shares":363,"saves":0,"clicks":0,"inter":4942,"er":0.057532013969732246,"emv":40204050,"aprox":["likes"],"roi":3.5152512517890724,"cpv":103.65606519208382,"cpe":1801.7110481586403,"entrega":null}],"t":{"views":85900,"likes":4900,"comments":42,"inter":4942,"emv":40204050,"clicks":0,"aprox":["likes"],"pay":8904056},"nets":["Instagram"],"er":0.057532013969732246,"reach":0.16873807882170141,"roi":3.5152512517890724,"cpv":103.65606519208382,"cpe":1801.7110481586403,"payShown":8904056,"value":8904056,"actions":1,"perAction":8904056,"done":1,"roiNote":null,"videos":[],"reels":[[239000,"24 sep"],[135000,"26 sep"],[239000,"28 sep"],[461000,"30 sep"],[247000,"4 oct"],[465000,"5 oct"],[85900,"7 oct"],[270000,"8 oct"],[134000,"10 oct"],[598000,"12 oct"],[199000,"14 oct"],[178000,"15 oct"]],"lci":6,"marks":{"3":"A","5":"B","9":"C"},"med":239000,"idx":0.3594142259414226,"charts":[],"isMin":true,"why":[["A","Consumismo y efecto Diderot","Tema cotidiano que abrió conversación: el comentario más votado suma 2.113 me gusta."],["B","Colaboración con @lu.beccassino","Publicación conjunta: el reel llegó a las dos audiencias. El comentario más votado («Bésense») suma 2.367 me gusta."],["C","Propiedad digital y piratería","Tema polémico: 605 comentarios y uno con 10.483 me gusta («si comprar no es tener, piratear no es robar»)."]],"cause":"El reel de LCI trató un tema de nicho (arquitectura bogotana); sus reels más vistos son temas de debate general o colaboraciones.","notes":[],"talk":{"read":37,"pos":14,"neu":17,"neg":6,"note":"Los dos comentarios más votados celebran el anuncio (147 y 131 me gusta) y otro destaca que el creador revisó el pensum. Un hilo de 9 comentarios debatió si el ladrillo resiste los sismos. Las 6 críticas apuntan a la forma de hablar del creador o a la sostenibilidad del ladrillo; ninguna a LCI."},"talkLine":"14 de 37 comentarios del público son positivos y solo 6 son críticos, ninguno contra LCI. Una sola persona preguntó por la carrera.","top":[["Me la comí completa 💋",147],["Ojala todos los anuncios fueran así, mijo 😔✊",131],["Tremendo comercial me tragueee",53]]},{"id":"zambo-design","handle":"zambo.design","name":"Juliana Jurado","summary":true,"niche":"Diseño de interiores y arquitectura","followers":223122,"avatar":"zambo.design.jpg","posts":[{"id":"4016529777741672404","net":"ig","netName":"Instagram","format":"Ráfaga","date":"26 oct 2026","url":"https://www.instagram.com/stories/zambo.design/4016529777741672404/","type":"Colaboración pagada","pay":3162928,"source":"insights","views":6024,"likes":117,"comments":0,"shares":0,"saves":0,"clicks":0,"inter":117,"er":0.01942231075697211,"emv":842400,"aprox":[],"roi":-0.7336645032703875,"cpv":525.054448871182,"cpe":27033.57264957265,"entrega":null},{"id":"4016532609526030225","net":"ig","netName":"Instagram","format":"Ráfaga","date":"26 oct 2026","url":"https://www.instagram.com/stories/zambo.design/4016532609526030225/","type":"Colaboración pagada","pay":3162928,"source":"insights","views":5252,"likes":55,"comments":8,"shares":1,"saves":0,"clicks":0,"inter":63,"er":0.011995430312261995,"emv":492350,"aprox":[],"roi":-0.8443372722995908,"cpv":602.2330540746383,"cpe":50205.206349206346,"entrega":null},{"id":"4016533382762747432","net":"ig","netName":"Instagram","format":"Ráfaga","date":"26 oct 2026","url":"https://www.instagram.com/stories/zambo.design/4016533382762747432/","type":"Colaboración pagada","pay":3162928,"source":"insights","views":4416,"likes":35,"comments":2,"shares":0,"saves":0,"clicks":0,"inter":37,"er":0.008378623188405798,"emv":273000,"aprox":[],"roi":-0.9136875705042923,"cpv":716.2427536231884,"cpe":85484.54054054055,"entrega":null},{"id":"mIQGbfRLBOw","net":"yt","netName":"YouTube","format":"Short","date":"3 nov 2026","url":"https://youtube.com/shorts/mIQGbfRLBOw","type":"Colaboración pagada","pay":9488784,"source":null,"views":49,"likes":3,"comments":0,"shares":0,"saves":0,"clicks":0,"inter":3,"er":0.061224489795918366,"emv":21600,"aprox":[],"roi":-0.9977236282330803,"cpv":193648.6530612245,"cpe":3162928.0,"entrega":null},{"id":"DgK0gr4yTnX","net":"ig","netName":"Instagram","format":"Reel","date":"25 nov 2026","url":"https://www.instagram.com/reel/DgK0gr4yTnX/","type":"Colaboración pagada","pay":9488784,"source":null,"views":8813,"likes":630,"comments":14,"shares":0,"saves":0,"clicks":0,"inter":644,"er":0.07307386814932486,"emv":4683000,"aprox":[],"roi":-0.5064699544219786,"cpv":1076.6803585612163,"cpe":14734.136645962733,"entrega":null}],"t":{"views":24554,"likes":840,"comments":24,"inter":864,"emv":6312350,"clicks":0,"aprox":[],"pay":28466352},"nets":["Instagram","YouTube"],"er":0.035187749450191416,"reach":0.11004741800449978,"roi":-0.7782522326710497,"cpv":1159.336645760365,"cpe":32947.166666666664,"payShown":28466352,"value":28466353,"actions":3,"perAction":9488784,"done":3,"roiNote":null,"videos":[],"reels":[[66900,"27 jul"],[53500,"3 ago"],[246000,"12 ago"],[80300,"20 ago"],[567000,"27 ago"],[24300,"21 sep"],[35900,"13 oct"],[120000,"26 oct"],[135000,"4 nov"],[13400,"17 nov"],[67700,"23 nov"],[8813,"25 nov"]],"lci":11,"marks":{},"med":67700,"idx":0.13017725258493354,"charts":[{"name":"Short de YouTube","kind":"short","note":"Publica pocos shorts: su ventana va de marzo de 2024 a noviembre de 2026.","reels":[[3076,"19 mar"],[15332,"5 may"],[971,"23 jun"],[2169,"27 jun"],[3781,"31 jul"],[1147,"19 mar"],[264,"21 mar"],[621,"26 mar"],[6127,"2 abr"],[1209,"9 may"],[72,"5 mar"],[49,"3 nov"]],"lci":11,"marks":{},"med":1209,"idx":0.04052936311000827,"isMin":true}],"isMin":true,"why":[],"cause":"Es el reel más reciente de su ventana (25 nov) y sigue sumando reproducciones; la comparación se actualiza en cada corrida.","notes":["Las ráfagas llevaron al menos <b>431 clics al enlace<\/b> de LCI (340 y 91 en las ráfagas 2 y 3; la captura de la ráfaga 1 no trae ese dato) y casi todas las visualizaciones fueron de sus seguidores (97 % a 99 %).","De la ráfaga 1 solo tenemos el total de interacciones (117); las valoramos como me gusta, el valor más bajo, para no inflar el EMV."],"talk":{"read":13,"pos":13,"neu":0,"neg":0,"note":"Los 13 comentarios leídos del reel repiten la palabra «Diseño» (con o sin emoji): son respuestas de interés en el programa y ninguno es crítico. El short de YouTube no tiene comentarios."},"talkLine":"los 13 comentarios leídos del reel responden «Diseño», una señal de interés en el programa, y ninguno es crítico.","top":[["Diseño 🙌🏻",1],["Diseño :)",1],["Diseño",1]]},{"id":"unareinadeldrama","handle":"unareinadeldrama","name":"Una Reina del Drama","summary":true,"niche":"Diseño UX","followers":110164,"avatar":"unareinadeldrama.jpg","posts":[{"id":"DePf9BMupqx","net":"ig","netName":"Instagram","format":"Reel","date":"8 oct 2026","url":"https://www.instagram.com/reel/DePf9BMupqx/","type":"Colaboración pagada","pay":1361658,"source":null,"views":11162,"likes":306,"comments":6,"shares":4,"saves":0,"clicks":0,"inter":312,"er":0.027951979931911845,"emv":2315600,"aprox":[],"roi":0.7005738592216254,"cpv":121.9905034939975,"cpe":4364.288461538462,"entrega":null},{"id":"7698887105354747143","net":"tt","netName":"TikTok","format":"Video","date":"20 oct 2026","url":"https://www.tiktok.com/@unareinadeldrama/video/7698887105354747143","type":"Colaboración pagada","pay":1361657,"source":null,"views":600,"likes":27,"comments":5,"shares":5,"saves":3,"clicks":0,"inter":32,"er":0.05333333333333334,"emv":349330,"aprox":[],"roi":-0.743452279098187,"cpv":2269.4283333333333,"cpe":42551.78125,"entrega":null}],"t":{"views":11762,"likes":333,"comments":11,"inter":344,"emv":2664930,"clicks":0,"aprox":[],"pay":2723315},"nets":["Instagram","TikTok"],"er":0.029246726747151845,"reach":0.10676809120946952,"roi":-0.021438944815417974,"cpv":231.53502805645297,"cpe":7916.613372093023,"payShown":2723315,"value":10893260,"actions":4,"perAction":2723315,"done":1,"roiNote":"aún faltan 3 acciones por validar","videos":[],"reels":[[14200,"29 jul"],[20500,"1 ago"],[34400,"5 ago"],[28200,"22 ago"],[18300,"25 ago"],[74500,"27 ago"],[39400,"12 sep"],[19200,"14 sep"],[18900,"27 sep"],[11162,"8 oct"],[13500,"12 oct"],[384000,"14 oct"]],"lci":9,"marks":{"5":"A","11":"B"},"med":20500,"idx":0.5444878048780488,"charts":[],"isMin":true,"why":[["A","Entrevista con Andrés Cepeda","Publicación conjunta con @andrescepeda: llegó también a la audiencia del cantante."],["B","Publicidad para Intibon","También pagado: un sketch con historia. El comentario más votado, «esa publicidad sin IA sí nos gusta», suma 6.510 me gusta."]],"cause":"Su reel más visto también es pagado (Intibon, 384K): un sketch narrativo. El formato pesa más que el hecho de ser publicidad.","notes":[],"talk":{"read":3,"pos":3,"neu":0,"neg":0,"note":"Conversación corta y positiva. La audiencia se identificó con la profesión y aceptó la integración de la marca."},"talkLine":"3 de 3 comentarios leídos son positivos, pero el volumen fue bajo (6 comentarios).","top":[["Como comerte una publicidad en 5 min! … buenísimo el chisme",6],["Ayyy yo soy UX 💅",2],["Soy top ❤️🔥",1]]},{"id":"siberekk","handle":"siberekk","name":"Siberek","summary":false,"niche":"Animación y storytelling","followers":275189,"avatar":"siberekk.jpg","posts":[{"id":"7695240858781715718","net":"tt","netName":"TikTok","format":"Video","date":"11 oct 2026","url":"https://www.tiktok.com/@siberek/video/7695240858781715718","type":"Colaboración pagada","pay":1100000,"source":null,"views":312200,"likes":65800,"comments":319,"shares":941,"saves":4039,"clicks":0,"inter":66119,"er":0.2117841127482383,"emv":543499690,"aprox":[],"roi":493.09062727272726,"cpv":3.523382447149263,"cpe":16.63667024607148,"entrega":"v1"},{"id":"DeWnDUyiBte","net":"ig","netName":"Instagram","format":"Reel","date":"11 oct 2026","url":"https://www.instagram.com/reel/DeWnDUyiBte/","type":"Colaboración pagada","pay":1100000,"source":null,"views":149825,"likes":17521,"comments":126,"shares":334,"saves":0,"clicks":0,"inter":17647,"er":0.11778408142833305,"emv":131599100,"aprox":[],"roi":118.63554545454545,"cpv":7.341898882029034,"cpe":62.333541111803704,"entrega":"v1"},{"id":"5961OWTgV5M","net":"yt","netName":"YouTube","format":"Short","date":"11 oct 2026","url":"https://youtube.com/shorts/5961OWTgV5M","type":"Colaboración pagada","pay":1100000,"source":null,"views":29474,"likes":4900,"comments":53,"shares":0,"saves":0,"clicks":0,"inter":4953,"er":0.1680464137884237,"emv":35836500,"aprox":["likes"],"roi":31.578636363636363,"cpv":37.32102870326389,"cpe":222.0876236624268,"entrega":"v1"},{"id":"7708415919386561844","net":"tt","netName":"TikTok","format":"Video","date":"15 nov 2026","url":"https://www.tiktok.com/@siberek/video/7708415919386561844","type":"Colaboración pagada","pay":null,"source":null,"views":827500,"likes":223100,"comments":975,"shares":3754,"saves":17273,"clicks":0,"inter":224075,"er":0.27078549848942596,"emv":1897141280,"aprox":[],"roi":null,"cpv":null,"cpe":null,"entrega":"v2"},{"id":"Dfwu4YMEUCS","net":"ig","netName":"Instagram","format":"Reel","date":"15 nov 2026","url":"https://www.instagram.com/p/Dfwu4YMEUCS/","type":"Colaboración pagada","pay":null,"source":null,"views":248151,"likes":28995,"comments":350,"shares":0,"saves":0,"clicks":0,"inter":29345,"er":0.11825461110372314,"emv":212439000,"aprox":[],"roi":null,"cpv":null,"cpe":null,"entrega":"v2"},{"id":"XXe8S74BesU","net":"yt","netName":"YouTube","format":"Video","date":"15 nov 2026","url":"https://www.youtube.com/watch?v=XXe8S74BesU","type":"Colaboración pagada","pay":null,"source":null,"views":320549,"likes":35697,"comments":291,"shares":0,"saves":0,"clicks":0,"inter":35988,"er":0.11226988697515825,"emv":260073900,"aprox":[],"roi":null,"cpv":null,"cpe":null,"entrega":"v2"},{"id":"1611880540956598","net":"fb","netName":"Facebook","format":"Reel","date":"15 nov 2026","url":"https://www.facebook.com/reel/1611880540956598","type":"Colaboración pagada","pay":null,"source":null,"views":256821,"likes":19200,"comments":348,"shares":242,"saves":0,"clicks":0,"inter":19548,"er":0.07611527094746925,"emv":144882700,"aprox":["likes"],"roi":null,"cpv":null,"cpe":null,"entrega":"v2"}],"t":{"views":2144520,"likes":395213,"comments":2462,"inter":397675,"emv":3225472170,"clicks":0,"aprox":["likes"],"pay":null},"nets":["TikTok","Instagram","YouTube","Facebook"],"er":0.1854377669595061,"reach":7.792898698712521,"roi":214.43493636363635,"cpv":6.714154047108947,"cpe":37.19609102897913,"payShown":3300000,"value":null,"actions":7,"perAction":null,"done":7,"roiNote":"solo Video 1; falta el valor de Video 2","videos":[{"id":"v1","name":"Video 1","date":"11 oct 2026","pieces":3,"nets":["TikTok","Instagram","YouTube"],"views":491499,"likes":88221,"comments":498,"inter":88719,"emv":710935290,"er":0.1805069796683208,"pay":3300000,"roi":214.43493636363635,"cpv":6.714154047108947,"cpe":37.19609102897913,"noViews":[]},{"id":"v2","name":"Video 2","date":"15 nov 2026","pieces":4,"nets":["TikTok","Instagram","YouTube","Facebook"],"views":1653021,"likes":306992,"comments":1964,"inter":308956,"emv":2514536880,"er":0.18690385663582013,"pay":null,"roi":null,"cpv":null,"cpe":null,"noViews":[]}],"reels":[[220000,"23 ago"],[374000,"30 ago"],[256000,"6 sep"],[232000,"11 sep"],[171000,"13 sep"],[210000,"20 sep"],[229000,"27 sep"],[209000,"4 oct"],[121000,"8 oct"],[152000,"8 oct"],[149825,"11 oct"],[51500,"16 oct"]],"lci":10,"marks":{},"med":210000,"idx":0.713452380952381,"charts":[{"name":"Video 2","reels":[[217135,"20 sep"],[234680,"27 sep"],[213990,"4 oct"],[158529,"8 oct"],[127524,"9 oct"],[56572,"16 oct"],[110073,"18 oct"],[99176,"30 oct"],[119886,"1 nov"],[88484,"8 nov"],[248151,"15 nov"],[117229,"22 nov"]],"lci":10,"marks":{},"med":119886,"idx":2.0698913968269856,"isMin":false}],"isMin":false,"why":[],"cause":"En Instagram quedó por debajo de su mediana, pero el mismo video en TikTok, su red principal (1,4 millones de seguidores), sumó 264.800 reproducciones y 3.613 guardados.","notes":[],"talk":{"read":115,"pos":37,"neu":73,"neg":5,"note":"La conversación del reel de Instagram giró en torno a la anécdota: los comentarios más votados (2.423, 1.461 y 818 me gusta) toman partido en la historia. Un comentario celebra el formato («Así sí me gusta la publi en Insta») y otro reconoce la universidad. Las 5 críticas son bromas al creador; ninguna a LCI."},"talkLine":"37 de 115 comentarios del público en Instagram son positivos y solo 5 son críticos, todos bromas al creador; ninguno contra LCI.","top":[["Que Carolina Pereira sepa que todos estamos de acuerdo con ella 😂😂😂",2423],["La verdadera pregunta es... ¿por qué carajo los dejaron en el piso???",1461],["Namás pisó todo su trabajo, quién sabe porqué lo insultó",818]]}],"posts":[{"id":"DeMoyRYOinH","net":"ig","netName":"Instagram","format":"Reel","date":"7 oct 2026","url":"https://www.instagram.com/reel/DeMoyRYOinH/","type":"Colaboración pagada","pay":8904056,"source":null,"views":85900,"likes":4900,"comments":42,"shares":363,"saves":0,"clicks":0,"inter":4942,"er":0.057532013969732246,"emv":40204050,"aprox":["likes"],"roi":3.5152512517890724,"cpv":103.65606519208382,"cpe":1801.7110481586403,"entrega":null,"creator":"estebango"},{"id":"DgK0gr4yTnX","net":"ig","netName":"Instagram","format":"Reel","date":"25 nov 2026","url":"https://www.instagram.com/reel/DgK0gr4yTnX/","type":"Colaboración pagada","pay":9488784,"source":null,"views":8813,"likes":630,"comments":14,"shares":0,"saves":0,"clicks":0,"inter":644,"er":0.07307386814932486,"emv":4683000,"aprox":[],"roi":-0.5064699544219786,"cpv":1076.6803585612163,"cpe":14734.136645962733,"entrega":null,"creator":"zambo-design"},{"id":"DePf9BMupqx","net":"ig","netName":"Instagram","format":"Reel","date":"8 oct 2026","url":"https://www.instagram.com/reel/DePf9BMupqx/","type":"Colaboración pagada","pay":1361658,"source":null,"views":11162,"likes":306,"comments":6,"shares":4,"saves":0,"clicks":0,"inter":312,"er":0.027951979931911845,"emv":2315600,"aprox":[],"roi":0.7005738592216254,"cpv":121.9905034939975,"cpe":4364.288461538462,"entrega":null,"creator":"unareinadeldrama"},{"id":"4016529777741672404","net":"ig","netName":"Instagram","format":"Ráfaga","date":"26 oct 2026","url":"https://www.instagram.com/stories/zambo.design/4016529777741672404/","type":"Colaboración pagada","pay":3162928,"source":"insights","views":6024,"likes":117,"comments":0,"shares":0,"saves":0,"clicks":0,"inter":117,"er":0.01942231075697211,"emv":842400,"aprox":[],"roi":-0.7336645032703875,"cpv":525.054448871182,"cpe":27033.57264957265,"entrega":null,"creator":"zambo-design"},{"id":"4016532609526030225","net":"ig","netName":"Instagram","format":"Ráfaga","date":"26 oct 2026","url":"https://www.instagram.com/stories/zambo.design/4016532609526030225/","type":"Colaboración pagada","pay":3162928,"source":"insights","views":5252,"likes":55,"comments":8,"shares":1,"saves":0,"clicks":0,"inter":63,"er":0.011995430312261995,"emv":492350,"aprox":[],"roi":-0.8443372722995908,"cpv":602.2330540746383,"cpe":50205.206349206346,"entrega":null,"creator":"zambo-design"},{"id":"7698887105354747143","net":"tt","netName":"TikTok","format":"Video","date":"20 oct 2026","url":"https://www.tiktok.com/@unareinadeldrama/video/7698887105354747143","type":"Colaboración pagada","pay":1361657,"source":null,"views":600,"likes":27,"comments":5,"shares":5,"saves":3,"clicks":0,"inter":32,"er":0.05333333333333334,"emv":349330,"aprox":[],"roi":-0.743452279098187,"cpv":2269.4283333333333,"cpe":42551.78125,"entrega":null,"creator":"unareinadeldrama"},{"id":"4016533382762747432","net":"ig","netName":"Instagram","format":"Ráfaga","date":"26 oct 2026","url":"https://www.instagram.com/stories/zambo.design/4016533382762747432/","type":"Colaboración pagada","pay":3162928,"source":"insights","views":4416,"likes":35,"comments":2,"shares":0,"saves":0,"clicks":0,"inter":37,"er":0.008378623188405798,"emv":273000,"aprox":[],"roi":-0.9136875705042923,"cpv":716.2427536231884,"cpe":85484.54054054055,"entrega":null,"creator":"zambo-design"},{"id":"mIQGbfRLBOw","net":"yt","netName":"YouTube","format":"Short","date":"3 nov 2026","url":"https://youtube.com/shorts/mIQGbfRLBOw","type":"Colaboración pagada","pay":9488784,"source":null,"views":49,"likes":3,"comments":0,"shares":0,"saves":0,"clicks":0,"inter":3,"er":0.061224489795918366,"emv":21600,"aprox":[],"roi":-0.9977236282330803,"cpv":193648.6530612245,"cpe":3162928.0,"entrega":null,"creator":"zambo-design"}],"totals":{"views":122216,"likes":6073,"comments":77,"inter":6150,"emv":49181330,"aprox":["likes"],"pay":40093723,"roi":0.22665909573925075,"cpv":328.05625286378216,"cpe":6519.304552845529,"budget":149317206,"budgetActions":19,"done":5,"fol":842359},"networks":[{"net":"ig","name":"Instagram","views":121567,"inter":6115,"emv":48810400,"creators":3,"formats":{"Reel":3,"Ráfaga":3},"er":0.05030147984239144},{"net":"tt","name":"TikTok","views":600,"inter":32,"emv":349330,"creators":1,"formats":{"Video":1},"er":0.05333333333333334},{"net":"yt","name":"YouTube","views":49,"inter":3,"emv":21600,"creators":1,"formats":{"Short":1},"er":0.061224489795918366}]};
+  // DATA sale de pipeline/metrics.py. Aquí solo se formatea; las lecturas de cada cifra se calculan con esos mismos datos.
+  var DATA = {"campaign":{"id":"2026-10","name":"Reels pagados de octubre 2026","captured_on":"2026-11-26"},"values":{"like":7200,"comment":10500,"share":12350,"save":13560},"creators":[{"id":"estebango","handle":"estebango__","name":"Esteban Go","summary":true,"niche":"Diseño de interiores y arquitectura","followers":509073,"avatar":"estebango__.jpg","posts":[{"id":"DeMoyRYOinH","net":"ig","netName":"Instagram","format":"Reel","date":"7 oct 2026","url":"https://www.instagram.com/reel/DeMoyRYOinH/","type":"Colaboración pagada","pay":8904056,"source":null,"views":85900,"likes":4900,"comments":42,"shares":363,"saves":0,"clicks":0,"inter":4942,"er":0.057532013969732246,"emv":40204050,"aprox":["likes"],"roi":3.5152512517890724,"cpv":103.65606519208382,"cpe":1801.7110481586403,"entrega":null}],"t":{"views":85900,"likes":4900,"comments":42,"inter":4942,"emv":40204050,"clicks":0,"aprox":["likes"],"pay":8904056},"nets":["Instagram"],"er":0.057532013969732246,"reach":0.16873807882170141,"roi":3.5152512517890724,"cpv":103.65606519208382,"cpe":1801.7110481586403,"payShown":8904056,"value":8904056,"actions":1,"perAction":8904056,"done":1,"roiNote":null,"videos":[],"reels":[[239000,"24 sep"],[135000,"26 sep"],[239000,"28 sep"],[461000,"30 sep"],[247000,"4 oct"],[465000,"5 oct"],[85900,"7 oct"],[270000,"8 oct"],[134000,"10 oct"],[598000,"12 oct"],[199000,"14 oct"],[178000,"15 oct"]],"lci":6,"marks":{"3":"A","5":"B","9":"C"},"med":239000,"idx":0.3594142259414226,"charts":[],"isMin":true,"why":[["A","Consumismo y efecto Diderot","Tema cotidiano que abrió conversación: el comentario más votado suma 2.113 me gusta."],["B","Colaboración con @lu.beccassino","Publicación conjunta: el reel llegó a las dos audiencias. El comentario más votado («Bésense») suma 2.367 me gusta."],["C","Propiedad digital y piratería","Tema polémico: 605 comentarios y uno con 10.483 me gusta («si comprar no es tener, piratear no es robar»)."]],"cause":"El reel de LCI trató un tema de nicho (arquitectura bogotana); sus reels más vistos son temas de debate general o colaboraciones.","notes":[],"talk":{"read":37,"pos":14,"neu":17,"neg":6,"note":"Los dos comentarios más votados celebran el anuncio (147 y 131 me gusta) y otro destaca que el creador revisó el pensum. Un hilo de 9 comentarios debatió si el ladrillo resiste los sismos. Las 6 críticas apuntan a la forma de hablar del creador o a la sostenibilidad del ladrillo; ninguna a LCI."},"talkLine":"14 de 37 comentarios del público son positivos y solo 6 son críticos, ninguno contra LCI. Una sola persona preguntó por la carrera.","top":[["Me la comí completa 💋",147],["Ojala todos los anuncios fueran así, mijo 😔✊",131],["Tremendo comercial me tragueee",53]]},{"id":"zambo-design","handle":"zambo.design","name":"Juliana Jurado","summary":true,"niche":"Diseño de interiores y arquitectura","followers":223122,"avatar":"zambo.design.jpg","posts":[{"id":"4016529777741672404","net":"ig","netName":"Instagram","format":"Ráfaga","date":"26 oct 2026","url":"https://www.instagram.com/stories/zambo.design/4016529777741672404/","type":"Colaboración pagada","pay":3162928,"source":"insights","views":6024,"likes":117,"comments":0,"shares":0,"saves":0,"clicks":0,"inter":117,"er":0.01942231075697211,"emv":842400,"aprox":[],"roi":-0.7336645032703875,"cpv":525.054448871182,"cpe":27033.57264957265,"entrega":null},{"id":"4016532609526030225","net":"ig","netName":"Instagram","format":"Ráfaga","date":"26 oct 2026","url":"https://www.instagram.com/stories/zambo.design/4016532609526030225/","type":"Colaboración pagada","pay":3162928,"source":"insights","views":5252,"likes":55,"comments":8,"shares":1,"saves":0,"clicks":340,"inter":63,"er":0.011995430312261995,"emv":492350,"aprox":[],"roi":-0.8443372722995908,"cpv":602.2330540746383,"cpe":50205.206349206346,"entrega":null},{"id":"4016533382762747432","net":"ig","netName":"Instagram","format":"Ráfaga","date":"26 oct 2026","url":"https://www.instagram.com/stories/zambo.design/4016533382762747432/","type":"Colaboración pagada","pay":3162928,"source":"insights","views":4416,"likes":35,"comments":2,"shares":0,"saves":0,"clicks":91,"inter":37,"er":0.008378623188405798,"emv":273000,"aprox":[],"roi":-0.9136875705042923,"cpv":716.2427536231884,"cpe":85484.54054054055,"entrega":null},{"id":"mIQGbfRLBOw","net":"yt","netName":"YouTube","format":"Short","date":"3 nov 2026","url":"https://youtube.com/shorts/mIQGbfRLBOw","type":"Colaboración pagada","pay":9488784,"source":null,"views":49,"likes":3,"comments":0,"shares":0,"saves":0,"clicks":0,"inter":3,"er":0.061224489795918366,"emv":21600,"aprox":[],"roi":-0.9977236282330803,"cpv":193648.6530612245,"cpe":3162928.0,"entrega":null},{"id":"DgK0gr4yTnX","net":"ig","netName":"Instagram","format":"Reel","date":"25 nov 2026","url":"https://www.instagram.com/reel/DgK0gr4yTnX/","type":"Colaboración pagada","pay":9488784,"source":null,"views":8813,"likes":630,"comments":14,"shares":0,"saves":0,"clicks":0,"inter":644,"er":0.07307386814932486,"emv":4683000,"aprox":[],"roi":-0.5064699544219786,"cpv":1076.6803585612163,"cpe":14734.136645962733,"entrega":null}],"t":{"views":24554,"likes":840,"comments":24,"inter":864,"emv":6312350,"clicks":431,"aprox":[],"pay":28466352},"nets":["Instagram","YouTube"],"er":0.035187749450191416,"reach":0.11004741800449978,"roi":-0.7782522326710497,"cpv":1159.336645760365,"cpe":32947.166666666664,"payShown":28466352,"value":28466353,"actions":3,"perAction":9488784,"done":3,"roiNote":null,"videos":[],"reels":[[66900,"27 jul"],[53500,"3 ago"],[246000,"12 ago"],[80300,"20 ago"],[567000,"27 ago"],[24300,"21 sep"],[35900,"13 oct"],[120000,"26 oct"],[135000,"4 nov"],[13400,"17 nov"],[67700,"23 nov"],[8813,"25 nov"]],"lci":11,"marks":{},"med":67700,"idx":0.13017725258493354,"charts":[{"name":"Short de YouTube","kind":"short","note":"Publica pocos shorts: su ventana va de marzo de 2024 a noviembre de 2026.","reels":[[3076,"19 mar"],[15332,"5 may"],[971,"23 jun"],[2169,"27 jun"],[3781,"31 jul"],[1147,"19 mar"],[264,"21 mar"],[621,"26 mar"],[6127,"2 abr"],[1209,"9 may"],[72,"5 mar"],[49,"3 nov"]],"lci":11,"marks":{},"med":1209,"idx":0.04052936311000827,"isMin":true}],"isMin":true,"why":[],"cause":"Es el reel más reciente de su ventana (25 nov) y sigue sumando reproducciones; la comparación se actualiza en cada corrida.","notes":["Las ráfagas llevaron al menos <b>431 clics al enlace<\/b> de LCI (340 y 91 en las ráfagas 2 y 3; la captura de la ráfaga 1 no trae ese dato) y casi todas las visualizaciones fueron de sus seguidores (97 % a 99 %).","De la ráfaga 1 solo tenemos el total de interacciones (117); las valoramos como me gusta, el valor más bajo, para no inflar el EMV."],"talk":{"read":13,"pos":13,"neu":0,"neg":0,"note":"Los 13 comentarios leídos del reel repiten la palabra «Diseño» (con o sin emoji): son respuestas de interés en el programa y ninguno es crítico. El short de YouTube no tiene comentarios."},"talkLine":"los 13 comentarios leídos del reel responden «Diseño», una señal de interés en el programa, y ninguno es crítico.","top":[["Diseño 🙌🏻",1],["Diseño :)",1],["Diseño",1]]},{"id":"unareinadeldrama","handle":"unareinadeldrama","name":"Una Reina del Drama","summary":true,"niche":"Diseño UX","followers":110164,"avatar":"unareinadeldrama.jpg","posts":[{"id":"DePf9BMupqx","net":"ig","netName":"Instagram","format":"Reel","date":"8 oct 2026","url":"https://www.instagram.com/reel/DePf9BMupqx/","type":"Colaboración pagada","pay":1361658,"source":null,"views":11162,"likes":306,"comments":6,"shares":4,"saves":0,"clicks":0,"inter":312,"er":0.027951979931911845,"emv":2315600,"aprox":[],"roi":0.7005738592216254,"cpv":121.9905034939975,"cpe":4364.288461538462,"entrega":null},{"id":"7698887105354747143","net":"tt","netName":"TikTok","format":"Video","date":"20 oct 2026","url":"https://www.tiktok.com/@unareinadeldrama/video/7698887105354747143","type":"Colaboración pagada","pay":1361657,"source":null,"views":600,"likes":27,"comments":5,"shares":5,"saves":3,"clicks":0,"inter":32,"er":0.05333333333333334,"emv":349330,"aprox":[],"roi":-0.743452279098187,"cpv":2269.4283333333333,"cpe":42551.78125,"entrega":null}],"t":{"views":11762,"likes":333,"comments":11,"inter":344,"emv":2664930,"clicks":0,"aprox":[],"pay":2723315},"nets":["Instagram","TikTok"],"er":0.029246726747151845,"reach":0.10676809120946952,"roi":-0.021438944815417974,"cpv":231.53502805645297,"cpe":7916.613372093023,"payShown":2723315,"value":10893260,"actions":4,"perAction":2723315,"done":1,"roiNote":"aún faltan 3 acciones por validar","videos":[],"reels":[[14200,"29 jul"],[20500,"1 ago"],[34400,"5 ago"],[28200,"22 ago"],[18300,"25 ago"],[74500,"27 ago"],[39400,"12 sep"],[19200,"14 sep"],[18900,"27 sep"],[11162,"8 oct"],[13500,"12 oct"],[384000,"14 oct"]],"lci":9,"marks":{"5":"A","11":"B"},"med":20500,"idx":0.5444878048780488,"charts":[],"isMin":true,"why":[["A","Entrevista con Andrés Cepeda","Publicación conjunta con @andrescepeda: llegó también a la audiencia del cantante."],["B","Publicidad para Intibon","También pagado: un sketch con historia. El comentario más votado, «esa publicidad sin IA sí nos gusta», suma 6.510 me gusta."]],"cause":"Su reel más visto también es pagado (Intibon, 384K): un sketch narrativo. El formato pesa más que el hecho de ser publicidad.","notes":[],"talk":{"read":3,"pos":3,"neu":0,"neg":0,"note":"Conversación corta y positiva. La audiencia se identificó con la profesión y aceptó la integración de la marca."},"talkLine":"3 de 3 comentarios leídos son positivos, pero el volumen fue bajo (6 comentarios).","top":[["Como comerte una publicidad en 5 min! … buenísimo el chisme",6],["Ayyy yo soy UX 💅",2],["Soy top ❤️🔥",1]]},{"id":"siberekk","handle":"siberekk","name":"Siberek","summary":false,"niche":"Animación y storytelling","followers":275189,"avatar":"siberekk.jpg","posts":[{"id":"7695240858781715718","net":"tt","netName":"TikTok","format":"Video","date":"11 oct 2026","url":"https://www.tiktok.com/@siberek/video/7695240858781715718","type":"Colaboración pagada","pay":1100000,"source":null,"views":312200,"likes":65800,"comments":319,"shares":941,"saves":4039,"clicks":0,"inter":66119,"er":0.2117841127482383,"emv":543499690,"aprox":[],"roi":493.09062727272726,"cpv":3.523382447149263,"cpe":16.63667024607148,"entrega":"v1"},{"id":"DeWnDUyiBte","net":"ig","netName":"Instagram","format":"Reel","date":"11 oct 2026","url":"https://www.instagram.com/reel/DeWnDUyiBte/","type":"Colaboración pagada","pay":1100000,"source":null,"views":149825,"likes":17521,"comments":126,"shares":334,"saves":0,"clicks":0,"inter":17647,"er":0.11778408142833305,"emv":131599100,"aprox":[],"roi":118.63554545454545,"cpv":7.341898882029034,"cpe":62.333541111803704,"entrega":"v1"},{"id":"5961OWTgV5M","net":"yt","netName":"YouTube","format":"Short","date":"11 oct 2026","url":"https://youtube.com/shorts/5961OWTgV5M","type":"Colaboración pagada","pay":1100000,"source":null,"views":29474,"likes":4900,"comments":53,"shares":0,"saves":0,"clicks":0,"inter":4953,"er":0.1680464137884237,"emv":35836500,"aprox":["likes"],"roi":31.578636363636363,"cpv":37.32102870326389,"cpe":222.0876236624268,"entrega":"v1"},{"id":"7708415919386561844","net":"tt","netName":"TikTok","format":"Video","date":"15 nov 2026","url":"https://www.tiktok.com/@siberek/video/7708415919386561844","type":"Colaboración pagada","pay":null,"source":null,"views":827500,"likes":223100,"comments":975,"shares":3754,"saves":17273,"clicks":0,"inter":224075,"er":0.27078549848942596,"emv":1897141280,"aprox":[],"roi":null,"cpv":null,"cpe":null,"entrega":"v2"},{"id":"Dfwu4YMEUCS","net":"ig","netName":"Instagram","format":"Reel","date":"15 nov 2026","url":"https://www.instagram.com/p/Dfwu4YMEUCS/","type":"Colaboración pagada","pay":null,"source":null,"views":248151,"likes":28995,"comments":350,"shares":0,"saves":0,"clicks":0,"inter":29345,"er":0.11825461110372314,"emv":212439000,"aprox":[],"roi":null,"cpv":null,"cpe":null,"entrega":"v2"},{"id":"XXe8S74BesU","net":"yt","netName":"YouTube","format":"Video","date":"15 nov 2026","url":"https://www.youtube.com/watch?v=XXe8S74BesU","type":"Colaboración pagada","pay":null,"source":null,"views":320549,"likes":35697,"comments":291,"shares":0,"saves":0,"clicks":0,"inter":35988,"er":0.11226988697515825,"emv":260073900,"aprox":[],"roi":null,"cpv":null,"cpe":null,"entrega":"v2"},{"id":"1611880540956598","net":"fb","netName":"Facebook","format":"Reel","date":"15 nov 2026","url":"https://www.facebook.com/reel/1611880540956598","type":"Colaboración pagada","pay":null,"source":null,"views":256821,"likes":19200,"comments":348,"shares":242,"saves":0,"clicks":0,"inter":19548,"er":0.07611527094746925,"emv":144882700,"aprox":["likes"],"roi":null,"cpv":null,"cpe":null,"entrega":"v2"}],"t":{"views":2144520,"likes":395213,"comments":2462,"inter":397675,"emv":3225472170,"clicks":0,"aprox":["likes"],"pay":null},"nets":["TikTok","Instagram","YouTube","Facebook"],"er":0.1854377669595061,"reach":7.792898698712521,"roi":214.43493636363635,"cpv":6.714154047108947,"cpe":37.19609102897913,"payShown":3300000,"value":null,"actions":7,"perAction":null,"done":7,"roiNote":"solo Video 1; falta el valor de Video 2","videos":[{"id":"v1","name":"Video 1","date":"11 oct 2026","pieces":3,"nets":["TikTok","Instagram","YouTube"],"views":491499,"likes":88221,"comments":498,"inter":88719,"emv":710935290,"er":0.1805069796683208,"pay":3300000,"roi":214.43493636363635,"cpv":6.714154047108947,"cpe":37.19609102897913,"noViews":[]},{"id":"v2","name":"Video 2","date":"15 nov 2026","pieces":4,"nets":["TikTok","Instagram","YouTube","Facebook"],"views":1653021,"likes":306992,"comments":1964,"inter":308956,"emv":2514536880,"er":0.18690385663582013,"pay":null,"roi":null,"cpv":null,"cpe":null,"noViews":[]}],"reels":[[220000,"23 ago"],[374000,"30 ago"],[256000,"6 sep"],[232000,"11 sep"],[171000,"13 sep"],[210000,"20 sep"],[229000,"27 sep"],[209000,"4 oct"],[121000,"8 oct"],[152000,"8 oct"],[149825,"11 oct"],[51500,"16 oct"]],"lci":10,"marks":{},"med":210000,"idx":0.713452380952381,"charts":[{"name":"Video 2","reels":[[217135,"20 sep"],[234680,"27 sep"],[213990,"4 oct"],[158529,"8 oct"],[127524,"9 oct"],[56572,"16 oct"],[110073,"18 oct"],[99176,"30 oct"],[119886,"1 nov"],[88484,"8 nov"],[248151,"15 nov"],[117229,"22 nov"]],"lci":10,"marks":{},"med":119886,"idx":2.0698913968269856,"isMin":false}],"isMin":false,"why":[],"cause":"En Instagram quedó por debajo de su mediana, pero el mismo video en TikTok, su red principal (1,4 millones de seguidores), sumó 264.800 reproducciones y 3.613 guardados.","notes":[],"talk":{"read":115,"pos":37,"neu":73,"neg":5,"note":"La conversación del reel de Instagram giró en torno a la anécdota: los comentarios más votados (2.423, 1.461 y 818 me gusta) toman partido en la historia. Un comentario celebra el formato («Así sí me gusta la publi en Insta») y otro reconoce la universidad. Las 5 críticas son bromas al creador; ninguna a LCI."},"talkLine":"37 de 115 comentarios del público en Instagram son positivos y solo 5 son críticos, todos bromas al creador; ninguno contra LCI.","top":[["Que Carolina Pereira sepa que todos estamos de acuerdo con ella 😂😂😂",2423],["La verdadera pregunta es... ¿por qué carajo los dejaron en el piso???",1461],["Namás pisó todo su trabajo, quién sabe porqué lo insultó",818]]}],"posts":[{"id":"DeMoyRYOinH","net":"ig","netName":"Instagram","format":"Reel","date":"7 oct 2026","url":"https://www.instagram.com/reel/DeMoyRYOinH/","type":"Colaboración pagada","pay":8904056,"source":null,"views":85900,"likes":4900,"comments":42,"shares":363,"saves":0,"clicks":0,"inter":4942,"er":0.057532013969732246,"emv":40204050,"aprox":["likes"],"roi":3.5152512517890724,"cpv":103.65606519208382,"cpe":1801.7110481586403,"entrega":null,"creator":"estebango"},{"id":"DgK0gr4yTnX","net":"ig","netName":"Instagram","format":"Reel","date":"25 nov 2026","url":"https://www.instagram.com/reel/DgK0gr4yTnX/","type":"Colaboración pagada","pay":9488784,"source":null,"views":8813,"likes":630,"comments":14,"shares":0,"saves":0,"clicks":0,"inter":644,"er":0.07307386814932486,"emv":4683000,"aprox":[],"roi":-0.5064699544219786,"cpv":1076.6803585612163,"cpe":14734.136645962733,"entrega":null,"creator":"zambo-design"},{"id":"DePf9BMupqx","net":"ig","netName":"Instagram","format":"Reel","date":"8 oct 2026","url":"https://www.instagram.com/reel/DePf9BMupqx/","type":"Colaboración pagada","pay":1361658,"source":null,"views":11162,"likes":306,"comments":6,"shares":4,"saves":0,"clicks":0,"inter":312,"er":0.027951979931911845,"emv":2315600,"aprox":[],"roi":0.7005738592216254,"cpv":121.9905034939975,"cpe":4364.288461538462,"entrega":null,"creator":"unareinadeldrama"},{"id":"4016529777741672404","net":"ig","netName":"Instagram","format":"Ráfaga","date":"26 oct 2026","url":"https://www.instagram.com/stories/zambo.design/4016529777741672404/","type":"Colaboración pagada","pay":3162928,"source":"insights","views":6024,"likes":117,"comments":0,"shares":0,"saves":0,"clicks":0,"inter":117,"er":0.01942231075697211,"emv":842400,"aprox":[],"roi":-0.7336645032703875,"cpv":525.054448871182,"cpe":27033.57264957265,"entrega":null,"creator":"zambo-design"},{"id":"4016532609526030225","net":"ig","netName":"Instagram","format":"Ráfaga","date":"26 oct 2026","url":"https://www.instagram.com/stories/zambo.design/4016532609526030225/","type":"Colaboración pagada","pay":3162928,"source":"insights","views":5252,"likes":55,"comments":8,"shares":1,"saves":0,"clicks":340,"inter":63,"er":0.011995430312261995,"emv":492350,"aprox":[],"roi":-0.8443372722995908,"cpv":602.2330540746383,"cpe":50205.206349206346,"entrega":null,"creator":"zambo-design"},{"id":"7698887105354747143","net":"tt","netName":"TikTok","format":"Video","date":"20 oct 2026","url":"https://www.tiktok.com/@unareinadeldrama/video/7698887105354747143","type":"Colaboración pagada","pay":1361657,"source":null,"views":600,"likes":27,"comments":5,"shares":5,"saves":3,"clicks":0,"inter":32,"er":0.05333333333333334,"emv":349330,"aprox":[],"roi":-0.743452279098187,"cpv":2269.4283333333333,"cpe":42551.78125,"entrega":null,"creator":"unareinadeldrama"},{"id":"4016533382762747432","net":"ig","netName":"Instagram","format":"Ráfaga","date":"26 oct 2026","url":"https://www.instagram.com/stories/zambo.design/4016533382762747432/","type":"Colaboración pagada","pay":3162928,"source":"insights","views":4416,"likes":35,"comments":2,"shares":0,"saves":0,"clicks":91,"inter":37,"er":0.008378623188405798,"emv":273000,"aprox":[],"roi":-0.9136875705042923,"cpv":716.2427536231884,"cpe":85484.54054054055,"entrega":null,"creator":"zambo-design"},{"id":"mIQGbfRLBOw","net":"yt","netName":"YouTube","format":"Short","date":"3 nov 2026","url":"https://youtube.com/shorts/mIQGbfRLBOw","type":"Colaboración pagada","pay":9488784,"source":null,"views":49,"likes":3,"comments":0,"shares":0,"saves":0,"clicks":0,"inter":3,"er":0.061224489795918366,"emv":21600,"aprox":[],"roi":-0.9977236282330803,"cpv":193648.6530612245,"cpe":3162928.0,"entrega":null,"creator":"zambo-design"}],"totals":{"views":122216,"likes":6073,"comments":77,"inter":6150,"emv":49181330,"aprox":["likes"],"pay":40093723,"roi":0.22665909573925075,"cpv":328.05625286378216,"cpe":6519.304552845529,"budget":149317206,"budgetActions":19,"done":5,"fol":842359},"networks":[{"net":"ig","name":"Instagram","views":121567,"inter":6115,"emv":48810400,"creators":3,"formats":{"Reel":3,"Ráfaga":3},"er":0.05030147984239144},{"net":"tt","name":"TikTok","views":600,"inter":32,"emv":349330,"creators":1,"formats":{"Video":1},"er":0.05333333333333334},{"net":"yt","name":"YouTube","views":49,"inter":3,"emv":21600,"creators":1,"formats":{"Short":1},"er":0.061224489795918366}]};
   var ASSETS = '../assets/';
   var V = DATA.values, C = DATA.creators, CS = C.filter(function(c){return c.summary;}), POSTS = DATA.posts, T = DATA.totals, NETS = DATA.networks;
   var ICON = {
@@ -268,251 +307,252 @@ function ax(o,k){return (o&&o.aprox&&o.aprox.indexOf(k)>=0)?'≈':'';}
     yt:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M9.5 8.2v7.6L16 12z"/></svg>',
     fb:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H7.9v3h2.6V21z"/></svg>'
   };
+  var UI = {
+    money:'<circle cx="8" cy="8" r="6.3"/><path d="M10 5.8C9.6 5 8.900 4.700 8 4.700c-1.200 0-2 .6-2 1.600 0 2.300 4.100 1 4.100 3.300 0 1-.9 1.700-2.100 1.700-1 0-1.800-.4-2.200-1.200M8 3.600v8.800"/>',
+    eye:'<path d="M1 8s2.500-5 7-5 7 5 7 5-2.500 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2"/>',
+    heart:'<path d="M8 14S1.500 10 1.500 5.600A3.300 3.300 0 018 4a3.300 3.300 0 016.500 1.600C14.500 10 8 14 8 14z"/>',
+    rate:'<path d="M3 13V9M8 13V3M13 13V6"/>',
+    roi:'<path d="M2 12l4-4 3 2.500L14 4M10 4h4v4"/>'
+  };
   var FORMATS = [['Reel','reels'],['Video','videos'],['Short','shorts'],['Historia','historias'],['Ráfaga','ráfagas'],['Carrusel','carruseles'],['Post','posts']];
 
   var nf = new Intl.NumberFormat('es-CO',{maximumFractionDigits:0});
   var n1 = new Intl.NumberFormat('es-CO',{minimumFractionDigits:1,maximumFractionDigits:1});
   var n2 = new Intl.NumberFormat('es-CO',{minimumFractionDigits:2,maximumFractionDigits:2});
+  function ax(o,key){return (o&&o.aprox&&o.aprox.indexOf(key)>=0)?'≈':'';}
   function int(x){return nf.format(Math.round(x));}
   function cop(x){return '$' + nf.format(Math.round(x));}
-  function copM(x){return x >= 1e6 ? '$' + n1.format(x/1e6) + ' M' : cop(x);}
-  function pct(x){return n1.format(x*100) + ' %';}
-  function lista(a){return a.length>1 ? a.slice(0,-1).join(', ')+' y '+a[a.length-1] : a[0];}
-  function costo(x){return x===null ? '—' : cop(x);}
-  function vw(x){return x===null||x===undefined ? '—' : int(x);}   // Facebook sin reproducciones públicas
+  function copM(x){return x >= 1e6 ? '$' + n1.format(x/1e6) + ' M' : cop(x);}
+  function pct(x){return n1.format(x*100) + ' %';}
+  function pct0(x){return nf.format(x*100) + ' %';}
+  function lista(a){return a.length>1 ? a.slice(0,-1).join(', ')+' y '+a[a.length-1] : (a[0]||'');}
+  function costo(x){return x===null||x===undefined ? '—' : cop(x);}
+  function vw(x){return x===null||x===undefined ? '—' : int(x);}
   function pctv(x){return x===null||x===undefined ? '—' : pct(x);}
-  function roiTxt(r){return (r>0?'+':'') + nf.format(r*100) + ' %';}
-  function k(x){return x >= 100000 ? nf.format(Math.round(x/1000)) + 'K' : n1.format(x/1000) + 'K';}
+  function roiTxt(r){return (r>0?'+':'') + nf.format(r*100) + ' %';}
+  function k(x){return x < 1000 ? int(x) : x >= 100000 ? nf.format(Math.round(x/1000)) + 'K' : n1.format(x/1000) + 'K';}
+  function pl(n, uno, varios){return n===1 ? uno : varios;}
   function initials(n){return n.split(' ').filter(function(w){return w.length>2}).slice(0,2).map(function(w){return w[0]}).join('');}
   function face(c){return c.avatar ? '<img src="'+ASSETS+'avatars/'+c.avatar+'" alt="">' : initials(c.name);}
   function byId(id){return C.filter(function(c){return c.id===id;})[0];}
-  var LOGO = '<img src="'+ASSETS+'logo-lci.jpg" alt="">';
-  function net(p, extra){return '<span class="net '+p.net+'" role="img" aria-label="'+p.netName+'"'+(extra||'')+'>'+ICON[p.net]+'</span>';}
+  var LOGO = '<img src="'+ASSETS+'logo-lci.jpg" alt="LCI Bogotá">';
+  var LOGO_DECO = '<img src="'+ASSETS+'logo-lci.jpg" alt="">';
+  function net(p){return '<span class="net '+p.net+'" role="img" aria-label="'+(p.netName||p.name)+'">'+ICON[p.net]+'</span>';}
+  function ui(key){return '<span class="ic" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+UI[key]+'</svg></span>';}
+  function sec(t, p){return '<div class="sec"><h2>'+t+'</h2>'+(p?'<p>'+p+'</p>':'')+'</div>';}
+  function kpi(o){return '<article class="card kpi'+(o.hi?' hi':'')+'"><div class="row"><span class="k">'+o.k+'</span>'+ui(o.ic)+'</div><span class="v num '+(o.cls||'')+'">'+o.v+'</span><span class="d">'+o.d+'</span>'+(o.ins?'<p class="ins">'+o.ins+'</p>':'')+'</article>';}
+  function kpis(list){return '<section class="kpis'+(list.length%2?' odd':'')+'" style="--n:'+list.length+'" aria-label="Indicadores">'+list.map(kpi).join('')+'</section>';}
+  function mini(list){return '<section class="mini" aria-label="Indicadores de apoyo">'+list.map(function(o){return '<div class="card"><span class="k">'+o[0]+'</span><span class="v num">'+o[1]+'</span><span class="d">'+o[2]+'</span></div>';}).join('')+'</section>';}
+  function meter(r, label){return '<span class="meter" role="img" aria-label="'+label+'"><i style="width:'+Math.min(100,r*100).toFixed(1)+'%"></i></span>';}
+  function formatos(f){return FORMATS.filter(function(x){return f[x[0]];}).map(function(x){return f[x[0]]+' '+(f[x[0]]===1?x[0].toLowerCase():x[1]);}).join(', ');}
+  function porPeso(emv, pay){return 'Por cada $1 invertido se generaron <b>$'+n2.format(emv/pay)+'</b> en valor mediático.';}
+  var FOOT = '<footer>© 2026 Datalítica Colombia S.A.S.</footer>';
 
   function chart(c){
-    var W=1080,H=280,base=228,top=58,max=Math.max.apply(null,c.reels.map(function(r){return r[0];})),n=c.reels.length,slot=(W-90)/n,bw=Math.min(46,slot*.55);
-    var y=function(v){return base-(v/max)*(base-top);};
-    var ym=y(c.med);
-    var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Reproducciones de sus últimos '+n+' '+(c.kind==='short'?'shorts':'reels')+'. El de LCI tuvo '+k(c.reels[c.lci][0])+'; su mediana es '+k(c.med)+'.">';
-    s+='<line class="med" x1="8" x2="'+(W-84)+'" y1="'+ym.toFixed(1)+'" y2="'+ym.toFixed(1)+'"/>';
-    s+='<text class="ml" x="'+(W-78)+'" y="'+(ym+4).toFixed(1)+'">Mediana '+k(c.med)+'</text>';
+    var W=1080,H=280,base=228,top=58,max=Math.max.apply(null,c.reels.map(function(r){return r[0];})),n=c.reels.length,slot=(W-112)/n,bw=Math.min(46,slot*.55);
+    var y=function(v){return base-(v/max)*(base-top);}, ym=y(c.med), sh=c.kind==='short';
+    var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Reproducciones de sus últimos '+n+' '+(sh?'shorts':'reels')+'. El de LCI tuvo '+k(c.reels[c.lci][0])+'; la mediana de los demás es '+k(c.med)+'.">';
+    s+='<line class="med" x1="8" x2="'+(W-106)+'" y1="'+ym.toFixed(1)+'" y2="'+ym.toFixed(1)+'"/><text class="ml" x="'+(W-100)+'" y="'+(ym+4).toFixed(1)+'">Mediana '+k(c.med)+'</text>';
     c.reels.forEach(function(r,i){
-      var v=r[0], cx=8+slot*i+slot/2, yy=y(v), paid=i===c.lci;
-      s+='<rect class="'+(paid?'paid':'org')+'" x="'+(cx-bw/2).toFixed(1)+'" y="'+yy.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+(base-yy).toFixed(1)+'" rx="2"/>';
+      var v=r[0], cx=8+slot*i+slot/2, yy=y(v), paid=i===c.lci, h=base-yy;
+      s+='<rect class="'+(paid?'paid':'org')+'" x="'+(cx-bw/2).toFixed(1)+'" y="'+yy.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="'+Math.min(6,h/2).toFixed(1)+'"/>';
       s+='<text class="vl'+(paid?' pv':'')+'" x="'+cx.toFixed(1)+'" y="'+(yy-7).toFixed(1)+'" text-anchor="middle">'+k(v)+'</text>';
       if(r[1]) s+='<text class="xl'+(paid?' pv':'')+'" x="'+cx.toFixed(1)+'" y="'+(base+18)+'" text-anchor="middle">'+r[1]+'</text>';
-      if(paid) s+='<text class="vl pv" x="'+cx.toFixed(1)+'" y="'+(yy-24).toFixed(1)+'" text-anchor="middle">'+(c.kind==='short'?'Short de LCI':'Reel de LCI')+'</text>';
+      if(paid) s+='<text class="vl pv" x="'+cx.toFixed(1)+'" y="'+(yy-24).toFixed(1)+'" text-anchor="middle">'+(sh?'Short de LCI':'Reel de LCI')+'</text>';
       if(c.marks[i]) s+='<circle class="mk" cx="'+cx.toFixed(1)+'" cy="'+(yy-28).toFixed(1)+'" r="10"/><text class="mkt" x="'+cx.toFixed(1)+'" y="'+(yy-24.3).toFixed(1)+'" text-anchor="middle">'+c.marks[i]+'</text>';
     });
-    s+='<line class="axis" x1="8" x2="'+(W-84)+'" y1="'+base+'" y2="'+base+'"/></svg>';
-    return s;
+    return s+'<line class="axis" x1="8" x2="'+(W-106)+'" y1="'+base+'" y2="'+base+'"/></svg>';
   }
 
-  function roiTile(emv, pay, roi, txt, note){
-    if (roi !== null) return '<div class="kpi money"><span class="l">ROI</span><span class="v num '+(roi>=0?'good':'warn')+'">'+roiTxt(roi)+'</span><span class="d">Inversión: '+copM(pay)+(note?' ('+note+')':'')+'</span></div>';
-    return '<div class="kpi money"><span class="l">ROI</span><span class="v num">—</span><span class="d">'+txt+'</span></div>';
-  }
-
-  // Indicadores del influencer: las tarjetas de comparación y conversación solo cuando hay datos;
-  // si quedan impares, la última ocupa dos columnas para no dejar huecos.
-  function kpisDe(c, tk){
-    var t = [
-      '<div class="kpi"><span class="l">Reproducciones</span><span class="v num">'+int(c.t.views)+'</span><span class="d">'+(c.nets.length>1?'En '+lista(c.nets):pct(c.reach)+' de sus seguidores')+'</span></div>',
-      '<div class="kpi"><span class="l">Engagement</span><span class="v num">'+pct(c.er)+'</span><span class="d">'+ax(c.t,'likes')+int(c.t.likes)+' me gusta y '+int(c.t.comments)+' '+(c.posts.every(function(p){return p.format==='Historia'||p.format==='Ráfaga';})?'respuestas':'comentarios')+'</span></div>'
-    ];
-    if (c.idx !== null) t.push(c.charts.length
-      ? '<div class="kpi"><span class="l">Frente a su contenido habitual</span><span class="v num">'+[{idx:c.idx}].concat(c.charts).map(function(g){return '<span class="'+(g.idx<1?'warn':'good')+'">'+n2.format(g.idx)+'×</span>';}).join(' · ')+'</span><span class="d">'+[c.videos.length>1?c.videos[0].name:'Reel'].concat(c.charts.map(function(g){return g.kind==='short'?'Short':g.name;})).join(' · ')+', frente a la mediana de sus reels'+(c.charts.some(function(g){return g.kind==='short';})?' y shorts':'')+'</span></div>'
-      : '<div class="kpi"><span class="l">Frente a su contenido habitual</span><span class="v num '+(c.idx<1?'warn':'good')+'">'+n2.format(c.idx)+'×</span><span class="d">Mediana de sus reels: '+k(c.med)+'</span></div>');
-    if (tk) t.push('<div class="kpi"><span class="l">Comentarios positivos</span><span class="v num">'+nf.format(tk.pos/tk.read*100)+' %</span><span class="d">'+tk.pos+' de '+tk.read+' leídos</span></div>');
-    if (c.t.clicks) t.push('<div class="kpi"><span class="l">Clics en el enlace</span><span class="v num">'+int(c.t.clicks)+'</span><span class="d">Visitas llevadas a LCI</span></div>');
-    t.push('<div class="kpi"><span class="l">CPV</span><span class="v num">'+costo(c.cpv)+'</span><span class="d">Costo por reproducción</span></div>');
-    t.push('<div class="kpi"><span class="l">CPE</span><span class="v num">'+costo(c.cpe)+'</span><span class="d">Costo por interacción</span></div>');
-    t.push('<div class="kpi money"><span class="l">EMV</span><span class="v num">'+copM(c.t.emv)+'</span><span class="d">Valor mediático en COP</span></div>');
-    t.push(roiTile(c.t.emv, c.payShown, c.roi, 'Pendiente del valor pagado', c.roiNote));
-    if (t.length % 2) t[t.length-1] = t[t.length-1].replace('class="kpi', 'class="kpi wide');
-    return t.join('');
-  }
-
-  // Publicaciones del influencer agrupadas por entrega (video) o por fecha: una fila por grupo,
-  // con la fecha y el número de piezas a la izquierda y las piezas enlazadas a la derecha.
-  function pubsHtml(c){
-    var groups = [], byKey = {};
+  // ---------- Influencer ----------
+  function pubsCard(c){
+    var groups=[], byKey={};
     c.posts.forEach(function(p){
-      var v = p.entrega && c.videos ? c.videos.filter(function(x){return x.id===p.entrega;})[0] : null;
-      var key = v ? v.id : p.date;
-      if (!byKey[key]) { byKey[key] = {name: v && c.videos.length>1 ? v.name : null, date: p.date, posts: []}; groups.push(byKey[key]); }
+      var v = p.entrega ? c.videos.filter(function(x){return x.id===p.entrega;})[0] : null, key = v ? v.id : p.date;
+      if(!byKey[key]){byKey[key]={name:v&&c.videos.length>1?v.name:null,date:p.date,posts:[]};groups.push(byKey[key]);}
       byKey[key].posts.push(p);
     });
-    var n = c.posts.length;
-    return '<section class="panel pubs" aria-labelledby="h-p"><h2 id="h-p">Publicaciones <small>'+n+(n===1?' pieza':' piezas')+'</small></h2>'+
+    return '<section class="card" aria-labelledby="h-p"><h3 id="h-p">Publicaciones</h3><p class="hint">'+c.posts.length+pl(c.posts.length,' pieza publicada',' piezas publicadas')+'. Cada una abre en su red.</p>'+
       groups.map(function(g){
-        var ins = g.posts.some(function(p){return p.source==='insights';});
-        return '<div class="pg"><div class="pd"><b>'+g.date+'</b><span>'+(g.name?g.name+' · ':'')+g.posts.length+(g.posts.length===1?' pieza':' piezas')+(ins?' · datos de Insights del talento':'')+'</span></div>'+
-          '<div class="pl">'+g.posts.map(function(p){return '<a class="pub" href="'+p.url+'" target="_blank" rel="noopener">'+net(p)+'<b>'+p.format+' en '+p.netName+'</b></a>';}).join('')+'</div></div>';
-      }).join('')+
-    '</section>';
+        var ins=g.posts.some(function(p){return p.source==='insights';});
+        return '<div class="pg"><div class="pd"><b>'+g.date+'</b><span>'+(g.name?g.name+', ':'')+g.posts.length+pl(g.posts.length,' pieza',' piezas')+'</span>'+(ins?'<span> Datos de Insights del talento</span>':'')+'</div><div class="pl">'+
+          g.posts.map(function(p){return '<a class="pub" href="'+p.url+'" target="_blank" rel="noopener">'+net(p)+p.format+' en '+p.netName+'</a>';}).join('')+'</div></div>';
+      }).join('')+'</section>';
   }
-
-  function render(c){
-    var tk = c.talk, w = function(x){return (x/tk.read*100).toFixed(1)+'%';};
-    // Etiqueta de cada pieza en las conclusiones: formato (numerado si se repite) y red si hay varias
-    var etiqueta = function(p){
-      var mismos = c.posts.filter(function(x){return x.format===p.format && x.net===p.net;});
-      return p.format.toLowerCase()+(mismos.length>1?' '+(mismos.indexOf(p)+1):'')+(c.nets.length>1?' de '+p.netName:'')+':';
-    };
-    document.getElementById('view').innerHTML =
-      '<section class="who" aria-label="Influencer">'+
-        '<div class="id"><span class="av" aria-hidden="true">'+face(c)+'</span><div><h2>'+c.name+'</h2>'+
-          '<div class="sub"><span>@'+c.handle+'</span><span><b>'+int(c.followers)+'</b> seguidores</span><span class="niche">'+c.niche+'</span></div>'+
-          (c.value?'<div class="sub"><span>Valor del talento <b>'+cop(c.value)+'</b></span><span><b>'+c.actions+'</b> '+(c.actions===1?'salida pactada':'salidas pactadas')+' · <b>'+cop(c.perAction)+'</b> por salida</span><span><b>'+c.done+'</b> '+(c.done===1?'publicada':'publicadas')+(c.actions>c.done?' · <b>'+(c.actions-c.done)+'</b> '+(c.actions-c.done===1?'pendiente':'pendientes'):'')+'</span></div>':'')+'</div></div>'+
-      '</section>'+
-      pubsHtml(c)+
-
-      '<section class="kpis" aria-label="Indicadores">'+kpisDe(c, tk)+'</section>'+
-      (c.videos.length>1 ? videosHtml(c) : '')+
-
-      '<section class="panel" aria-labelledby="h-c"><h2 id="h-c">Conclusiones</h2><ul class="concl">'+
-        '<li><span>'+(c.videos.length>1
-          ? 'Sus '+c.videos.length+' videos sumaron <b>'+int(c.t.views)+' reproducciones</b> en '+lista(c.nets)+' ('+c.videos.map(function(v){return v.name.toLowerCase()+': '+int(v.views);}).join('; ')+'), con un engagement de '+pct(c.er)+'.'+(c.videos.some(function(v){return v.noViews.length;})?' Facebook no muestra reproducciones públicas: sus me gusta y comentarios sí suman al EMV.':'')
-          : c.posts.length>1
-          ? (c.done>1?'Sus '+c.done+' salidas sumaron':'Su salida sumó')+' <b>'+int(c.t.views)+' reproducciones</b> ('+c.posts.map(function(p){return etiqueta(p)+' '+int(p.views);}).join(', ')+'), con un engagement de '+pct(c.er)+'.'
-          : 'El reel sumó <b>'+int(c.t.views)+' reproducciones</b>, el '+pct(c.reach)+' de sus seguidores, con un engagement de '+pct(c.er)+'.')+'</span></li>'+
-        (c.idx!==null?'<li><span>'+(c.videos.length>1?'Su reel de Instagram del '+c.videos[0].name.toLowerCase()+' rindió':c.nets.length>1?'Su reel de Instagram rindió':'Rindió')+' <b>'+n2.format(c.idx)+'× frente a su contenido habitual</b>'+(c.isMin?': fue el de menos reproducciones entre sus últimos '+c.reels.length+' reels':'')+'. '+c.cause+'</span></li>':'')+
-        c.charts.map(function(g){return g.kind==='short'
-          ? '<li><span>Su short de YouTube rindió <b>'+n2.format(g.idx)+'× frente a su contenido habitual</b>'+(g.isMin?': fue el de menos reproducciones entre sus últimos '+g.reels.length+' shorts':'')+' (mediana de sus otros shorts: '+k(g.med)+').'+(g.note?' '+g.note:'')+'</span></li>'
-          : '<li><span>Su reel de Instagram del '+g.name.toLowerCase()+' rindió <b>'+n2.format(g.idx)+'× frente a su contenido habitual</b> (mediana de sus otros reels: '+k(g.med)+').</span></li>';}).join('')+
-        (tk?'<li><span>La conversación fue <b>favorable</b>: '+c.talkLine+'</span></li>':'')+
-        c.notes.map(function(x){return '<li><span>'+x+'</span></li>';}).join('')+
-        '<li><span>Generó un <b>EMV de '+cop(c.t.emv)+'</b> (me gusta × '+cop(V.like)+' + comentarios × '+cop(V.comment)+(c.posts.some(function(p){return p.shares||p.saves;})?' + compartidos × '+cop(V.share)+' y guardados × '+cop(V.save):'')+'). '+
-          (c.roi!==null ? 'Con un pago de '+cop(c.payShown)+', el ROI fue de '+roiTxt(c.roi)+(c.roiNote?' ('+c.roiNote+' para tener su ROI completo; estamos a la espera de esa información)':'')+'.' : 'El ROI se calcula cuando LCI confirme el valor pagado.')+'</span></li>'+
-      '</ul></section>'+
-
-      (c.idx===null?'':'<section class="panel" aria-labelledby="h-g"><h2 id="h-g">Reel de LCI'+(c.charts.length&&c.videos.length>1?' del '+c.videos[0].name.toLowerCase():'')+' frente a sus últimos '+c.reels.length+' reels</h2>'+
-        '<p class="hint">Reproducciones de cada reel por fecha de publicación, del más antiguo al más reciente. <b style="color:var(--accent)">Azul: reel de LCI</b> · gris: sus otros reels · la línea punteada es la mediana de sus otros reels.</p>'+
-        '<div class="chart">'+chart(c)+'</div>'+
-        (c.why.length?'<ul class="why">':'')+c.why.map(function(x){return '<li><span class="m">'+x[0]+'</span><div><b>'+x[1]+'</b>'+x[2]+'</div></li>';}).join('')+(c.why.length?'</ul>':'')+
-      '</section>')+
-      c.charts.map(function(g, j){var sh=g.kind==='short'; return '<section class="panel" aria-labelledby="h-g'+j+'"><h2 id="h-g'+j+'">'+(sh?'Short de LCI frente a sus últimos '+g.reels.length+' shorts de YouTube':'Reel de LCI del '+g.name.toLowerCase()+' frente a sus últimos '+g.reels.length+' reels')+'</h2>'+
-        '<p class="hint">Rindió <b>'+n2.format(g.idx)+'×</b> frente a la mediana de sus otros '+(sh?'shorts':'reels')+' ('+k(g.med)+'). <b style="color:var(--accent)">Azul: '+(sh?'short':'reel')+' de LCI</b> · gris: sus otros '+(sh?'shorts':'reels')+'.'+(sh&&g.note?' '+g.note:'')+'</p>'+
-        '<div class="chart">'+chart(g)+'</div></section>';}).join('')+
-
-      (!tk?'':'<section class="panel" aria-labelledby="h-t"><h2 id="h-t">Conversación</h2><div class="talk">'+
-        '<div class="score"><span class="big num">'+nf.format(tk.pos/tk.read*100)+' %<small>positivos</small></span>'+
-          '<div class="balbar" role="img" aria-label="'+tk.pos+' positivos, '+tk.neu+' neutros, '+tk.neg+' críticos"><i class="p" style="width:'+w(tk.pos)+'"></i>'+(tk.neu?'<i class="u" style="width:'+w(tk.neu)+'"></i>':'')+(tk.neg?'<i class="x" style="width:'+w(tk.neg)+'"></i>':'')+'</div>'+
-          '<div class="legend"><span><i class="dot p"></i><b>'+tk.pos+'</b> positivos</span><span><i class="dot u"></i><b>'+tk.neu+'</b> neutros</span><span><i class="dot x"></i><b>'+tk.neg+'</b> '+(tk.neg===1?'crítico':'críticos')+'</span></div>'+
-          '<p class="hint">'+tk.note+'</p></div>'+
-        '<div><p class="hint" style="margin-bottom:8px">Comentarios con más me gusta</p><ul class="quotes">'+c.top.map(function(q,i){return '<li><span class="rk">'+(i+1)+'</span>“'+q[0]+'”<span><b>'+q[1]+'</b> me gusta</span></li>';}).join('')+'</ul></div>'+
-      '</div></section>')+
-      '<footer>© 2026 Datalítica Colombia S.A.S.</footer>';
+  function dealCard(c){
+    if(!c.value) return '';
+    var pend=c.actions-c.done;
+    return '<section class="card" aria-labelledby="h-a"><h3 id="h-a">Acuerdo</h3><div class="prog"><span><b>'+c.done+' de '+c.actions+'</b> '+pl(c.actions,'salida publicada','salidas publicadas')+(pend>0?', '+pend+pl(pend,' pendiente',' pendientes'):'')+'</span>'+
+      meter(c.done/c.actions, c.done+' de '+c.actions+' salidas publicadas')+'</div><div class="facts">'+
+      '<div><span>Valor del talento</span><b class="num">'+cop(c.value)+'</b></div><div><span>Valor por salida</span><b class="num">'+cop(c.perAction)+'</b></div>'+
+      (c.payShown?'<div><span>Inversión ejecutada</span><b class="num">'+cop(c.payShown)+'</b></div>':'')+'</div></section>';
   }
-
-  // Influencer con varios videos (pedidos): resumen por video y detalle por pieza (Kevin, 24-nov-2026)
+  function chartCard(g, title, unit, extra){
+    return '<section class="card"><h3>'+title+'</h3><p class="hint"><b>Azul: '+unit+' de LCI.</b> Gris: sus otros '+unit+'s, por fecha. La línea punteada es la mediana de esos otros '+unit+'s.</p><div class="chart" tabindex="0" role="region" aria-label="Gráfica: '+title+'">'+chart(g)+'</div>'+extra+'</section>';
+  }
   function videosHtml(c){
-    return '<section class="panel" aria-labelledby="h-v"><h2 id="h-v">Resumen por video</h2><div class="tw"><table>'+
-      '<thead><tr><th>Video</th><th>Publicado</th><th>Redes</th><th class="r">Reproducciones</th><th class="r">Interacciones</th><th class="r">Engagement</th><th class="r">EMV</th><th class="r">Inversión</th><th class="r">CPV</th><th class="r">ROI</th></tr></thead><tbody>'+
-      c.videos.map(function(v){return '<tr><td><b>'+v.name+'</b><small style="color:var(--muted);display:block">'+v.pieces+(v.pieces===1?' pieza':' piezas')+'</small></td><td>'+v.date+'</td><td>'+lista(v.nets)+'</td>'+
-        '<td class="r num">'+int(v.views)+'</td><td class="r num">'+int(v.inter)+'</td><td class="r num">'+pctv(v.er)+'</td><td class="r num"><b>'+copM(v.emv)+'</b></td>'+
-        '<td class="r num">'+(v.pay?copM(v.pay):'<small style="color:var(--muted)">Pendiente</small>')+'</td><td class="r num">'+costo(v.cpv)+'</td><td class="r num">'+(v.roi!==null?roiTxt(v.roi):'<small style="color:var(--muted)">—</small>')+'</td></tr>';}).join('')+
-      '</tbody></table></div></section>'+
-      '<section class="panel" aria-labelledby="h-dp"><h2 id="h-dp">Detalle por pieza</h2><div class="tw"><table>'+
-      '<thead><tr><th>Pieza</th><th>Video</th><th class="r">Reproducciones</th><th class="r">Me gusta</th><th class="r">Comentarios</th><th class="r">Compartidos</th><th class="r">Guardados</th><th class="r">Engagement</th><th class="r">Inversión</th><th class="r">CPV</th><th class="r">EMV</th></tr></thead><tbody>'+
-      c.posts.slice().sort(function(a,b){return b.emv-a.emv;}).map(function(p){var v=c.videos.filter(function(x){return x.id===p.entrega;})[0];
-        return '<tr><td><div class="cell">'+net(p)+'<span><b>'+p.format+' en '+p.netName+' · <a href="'+p.url+'" target="_blank" rel="noopener">ver</a></b><small>'+p.date+'</small></span></div></td><td>'+(v?v.name:'')+'</td>'+
-        '<td class="r num">'+vw(p.views)+'</td><td class="r num">'+ax(p,'likes')+int(p.likes)+'</td><td class="r num">'+int(p.comments)+'</td><td class="r num">'+(p.shares?int(p.shares):'—')+'</td><td class="r num">'+(p.saves?int(p.saves):'—')+'</td>'+
-        '<td class="r num">'+pctv(p.er)+'</td><td class="r num">'+(p.pay?cop(p.pay):'<small style="color:var(--muted)">Pendiente</small>')+'</td><td class="r num">'+costo(p.cpv)+'</td><td class="r num"><b>'+copM(p.emv)+'</b></td></tr>';}).join('')+
+    return sec('Detalle','Cifras por video y por pieza, para consultar.')+
+      '<section class="card"><h3>Resumen por video</h3><div class="tw"><table><thead><tr><th>Video</th><th>Publicado</th><th>Redes</th><th class="r">Reproducciones</th><th class="r">Interacciones</th><th class="r">Engagement</th><th class="r">EMV</th><th class="r">Inversión</th><th class="r">CPV</th><th class="r">ROI</th></tr></thead><tbody>'+
+      c.videos.map(function(v){return '<tr><td><b>'+v.name+'</b><small>'+v.pieces+pl(v.pieces,' pieza',' piezas')+'</small></td><td>'+v.date+'</td><td>'+lista(v.nets)+'</td><td class="r num">'+int(v.views)+'</td><td class="r num">'+int(v.inter)+'</td><td class="r num">'+pctv(v.er)+'</td><td class="r num"><b>'+copM(v.emv)+'</b></td><td class="r num">'+(v.pay?copM(v.pay):'Pendiente')+'</td><td class="r num">'+costo(v.cpv)+'</td><td class="r num">'+(v.roi!==null?roiTxt(v.roi):'—')+'</td></tr>';}).join('')+'</tbody></table></div></section>'+
+      '<section class="card"><h3>Detalle por pieza</h3><div class="tw"><table><thead><tr><th>Pieza</th><th>Video</th><th class="r">Reproducciones</th><th class="r">Me gusta</th><th class="r">Comentarios</th><th class="r">Compartidos</th><th class="r">Guardados</th><th class="r">Engagement</th><th class="r">Inversión</th><th class="r">CPV</th><th class="r">EMV</th></tr></thead><tbody>'+
+      c.posts.slice().sort(function(a,b){return b.emv-a.emv;}).map(function(p,i){var v=c.videos.filter(function(x){return x.id===p.entrega;})[0];
+        return '<tr'+(i?'':' class="top1"')+'><td><div class="cell">'+net(p)+'<span><a href="'+p.url+'" target="_blank" rel="noopener">'+p.format+' en '+p.netName+'</a><small>'+p.date+'</small></span></div></td><td>'+(v?v.name:'')+'</td><td class="r num">'+vw(p.views)+'</td><td class="r num">'+ax(p,'likes')+int(p.likes)+'</td><td class="r num">'+int(p.comments)+'</td><td class="r num">'+(p.shares?int(p.shares):'—')+'</td><td class="r num">'+(p.saves?int(p.saves):'—')+'</td><td class="r num">'+pctv(p.er)+'</td><td class="r num">'+(p.pay?cop(p.pay):'Pendiente')+'</td><td class="r num">'+costo(p.cpv)+'</td><td class="r num"><b>'+copM(p.emv)+'</b></td></tr>';}).join('')+
       '</tbody></table></div><p class="hint">Compartidos y guardados: TikTok los muestra todos; Instagram, YouTube y Facebook no muestran guardados públicos.</p></section>';
   }
 
-  // Vista "Todas las publicaciones": responde lo mismo que el PPT de Runway (total, por red, cuentas y contenidos por EMV)
-  function splitHtml(formats){
-    return '<div class="split">'+FORMATS.filter(function(f){return formats[f[0]];}).map(function(f){var n=formats[f[0]]; return '<span><b>'+n+'</b> '+(n===1?f[0].toLowerCase():f[1])+'</span>';}).join('')+'</div>';
-  }
+  function render(c){
+    var tk=c.talk, w=function(x){return (x/tk.read*100).toFixed(1)+'%';}, multi=c.videos.length>1;
+    var etiqueta=function(p){
+      var m=c.posts.filter(function(x){return x.format===p.format&&x.net===p.net;});
+      return p.format.toLowerCase()+(m.length>1?' '+(m.indexOf(p)+1):'')+(c.nets.length>1?' de '+p.netName:'');
+    };
+    var conViews=c.posts.filter(function(p){return p.views;}), topP=conViews.slice().sort(function(a,b){return b.views-a.views;})[0];
+    var ragas=c.posts.every(function(p){return p.format==='Historia'||p.format==='Ráfaga';});
+    var cifras=[
+      {hi:1,k:'Reproducciones',ic:'eye',v:int(c.t.views),d:c.nets.length>1?'En '+lista(c.nets):'Equivalen al '+pct(c.reach)+' de sus seguidores',
+        ins:conViews.length>1?'Su pieza más vista, '+etiqueta(topP)+', aportó el <b>'+pct0(topP.views/c.t.views)+'</b>.':'Todas vienen de una sola pieza, un '+etiqueta(topP)+'.'},
+      {k:'Engagement',ic:'rate',v:pct(c.er),d:ax(c.t,'likes')+int(c.t.likes)+' me gusta y '+int(c.t.comments)+(ragas?' respuestas':' comentarios'),
+        ins:'Por cada 100 reproducciones hubo <b>'+n1.format(c.er*100)+' interacciones</b>.'},
+      {k:'EMV',ic:'money',v:copM(c.t.emv),d:'Valor mediático en COP',
+        ins:c.summary&&T.emv?'Es el <b>'+pct0(c.t.emv/T.emv)+'</b> del EMV de la campaña.':'No suma al resumen de la campaña.'},
+      c.roi!==null
+        ? {k:'ROI',ic:'roi',v:roiTxt(c.roi),cls:c.roi>=0?'good':'warn',d:'Inversión: '+copM(c.payShown),ins:c.roiNote?c.roiNote.charAt(0).toUpperCase()+c.roiNote.slice(1)+'.':porPeso(c.t.emv,c.payShown)}
+        : {k:'ROI',ic:'roi',v:'—',d:'Pendiente del valor pagado'}
+    ];
+    var apoyo=[], comps=(c.idx!==null?[{n:multi?'Reel del '+c.videos[0].name.toLowerCase():'Reel',x:c.idx}]:[]).concat(c.charts.map(function(g){return {n:g.kind==='short'?'Short':'Reel del '+g.name.toLowerCase(),x:g.idx};}));
+    comps.forEach(function(g){apoyo.push([g.n+' frente a lo habitual','<span class="'+(g.x<1?'warn':'good')+'">'+n2.format(g.x)+'×</span>','Frente a su mediana']);});
+    if(tk) apoyo.push(['Comentarios positivos',pct0(tk.pos/tk.read),tk.pos+' de '+tk.read+' leídos']);
+    if(c.t.clicks) apoyo.push(['Clics en el enlace',int(c.t.clicks),'Visitas llevadas a LCI']);
+    apoyo.push(['CPV',costo(c.cpv),'Costo por reproducción'],['CPE',costo(c.cpe),'Costo por interacción']);
 
-  // Nota del ROI total cuando a algún influencer le faltan acciones por medir
-  var PENDING = (function(){var p=CS.filter(function(c){return c.roiNote;}); return p.length ? 'parcial: '+p.map(function(c){return 'a '+c.name+' '+c.roiNote;}).join('; ') : null;})();
-
-  // Franja de ejecución: valor de las salidas publicadas frente al presupuesto de la campaña
-  function execStrip(){
-    if (!T.budget) return '';
-    var r = (T.pay||0)/T.budget;
-    return '<section class="exec" aria-label="Ejecución del presupuesto">'+
-      '<div><span class="l">Ejecución del presupuesto</span><span class="v num">'+pct(r)+'</span></div>'+
-      '<div class="bar"><span class="meter" role="img" aria-label="'+pct(r)+' ejecutado"><i style="width:'+Math.min(100,r*100).toFixed(1)+'%"></i></span>'+
-      '<span class="d"><b>'+copM(T.pay||0)+'</b> ejecutados de <b>'+copM(T.budget)+'</b> · <b>'+T.done+' de '+T.budgetActions+'</b> salidas publicadas</span></div>'+
-    '</section>';
-  }
-
-  function renderAll(){
+    var deal=dealCard(c);
     document.getElementById('view').innerHTML =
-      '<section class="who" aria-label="Campaña">'+
-        '<div class="id"><span class="av all" aria-hidden="true">'+LOGO+'</span><div><h2>Todas las publicaciones</h2>'+
-          '<div class="sub"><span><b>'+CS.length+'</b> '+(CS.length===1?'influencer':'influencers')+'</span><span><b>'+POSTS.length+'</b> publicaciones pagas</span><span><b>'+int(T.fol)+'</b> seguidores combinados</span></div></div></div>'+
-        '<div class="pub">'+NETS.map(function(n){return net(n);}).join('')+
-          '<span><b>Redes activas</b><span>'+NETS.map(function(n){return n.name;}).join(', ')+'</span></span></div>'+
-      '</section>'+
+      '<section class="hero" aria-label="Influencer"><span class="av" aria-hidden="true">'+face(c)+'</span><div class="hero-t"><h1><mark>'+c.name+'</mark><span>×</span>'+LOGO+'</h1>'+
+        '<div class="sub"><span>@'+c.handle+'</span><span><b class="num">'+int(c.followers)+'</b> seguidores</span><span class="niche">'+c.niche+'</span></div></div></section>'+
 
-      execStrip()+
-      '<section class="kpis" aria-label="Indicadores de la campaña">'+
-        '<div class="kpi money"><span class="l">EMV total</span><span class="v num">'+copM(T.emv)+'</span><span class="d">Valor mediático en COP</span></div>'+
-        '<div class="kpi"><span class="l">Reproducciones</span><span class="v num">'+int(T.views)+'</span><span class="d">'+(NETS.length>1?'En '+lista(NETS.map(function(n){return n.name;})):pct(T.views/T.fol)+' de los seguidores')+'</span></div>'+
-        '<div class="kpi"><span class="l">Interacciones</span><span class="v num">'+int(T.inter)+'</span><span class="d">'+ax(T,'likes')+int(T.likes)+' me gusta y '+int(T.comments)+' comentarios</span></div>'+
-        '<div class="kpi"><span class="l">Engagement</span><span class="v num">'+pct(T.inter/T.views)+'</span><span class="d">Interacciones ÷ reproducciones</span></div>'+
-        '<div class="kpi"><span class="l">CPV</span><span class="v num">'+costo(T.cpv)+'</span><span class="d">Costo por reproducción</span></div>'+
-        '<div class="kpi"><span class="l">CPE</span><span class="v num">'+costo(T.cpe)+'</span><span class="d">Costo por interacción</span></div>'+
-        roiTile(T.emv, T.pay, T.roi, 'Pendiente del valor pagado', PENDING).replace('class="kpi','class="kpi wide')+
-      '</section>'+
+      sec('Su participación en cifras','Debajo de cada cifra, lo que significa.')+kpis(cifras)+mini(apoyo)+
 
-      '<section class="panel" aria-labelledby="h-n"><h2 id="h-n">Resultados por red</h2>'+
-        NETS.map(function(n){
-          return '<div class="netrow">'+net(n)+
-            '<div><span class="l">'+n.name+'</span><span class="v">'+n.creators+(n.creators===1?' influencer':' influencers')+'</span></div>'+
-            '<div><span class="l">EMV</span><span class="v num">'+copM(n.emv)+'</span></div>'+
-            '<div><span class="l">Reproducciones</span><span class="v num">'+int(n.views)+'</span></div>'+
-            '<div><span class="l">Engagement</span><span class="v num">'+pct(n.er)+'</span></div>'+
-            '<div><span class="l">Formatos</span>'+splitHtml(n.formats)+'</div></div>';
-        }).join('')+
-      '</section>'+
+      sec('Lo que publicó','Sus piezas para LCI'+(deal?' y el avance de las salidas pactadas.':'.'))+
+      (deal?'<div class="duo">'+pubsCard(c)+deal+'</div>':pubsCard(c))+
 
-      '<section class="panel" aria-labelledby="h-i"><h2 id="h-i">Influencers por EMV</h2><div class="tw"><table>'+
-        '<thead><tr><th>#</th><th>Influencer</th><th>Nicho</th><th class="r">Seguidores</th><th class="r">Salidas publicadas</th><th class="r">Valor por salida</th><th class="r">Engagement</th><th class="r">Frente a su contenido</th><th class="r">CPV</th><th class="r">EMV</th><th class="r">ROI</th></tr></thead><tbody>'+
-        CS.map(function(c,i){return '<tr><td class="rk">'+(i+1)+'</td>'+
-          '<td><div class="cell"><span class="av">'+face(c)+'</span><span><button type="button" class="go" data-go="'+c.id+'">'+c.name+'</button><small>@'+c.handle+'</small></span></div></td>'+
-          '<td><span class="niche">'+c.niche+'</span></td><td class="r num">'+int(c.followers)+'</td><td class="r num">'+c.done+' de '+c.actions+'</td><td class="r num">'+costo(c.perAction)+'</td><td class="r num">'+pct(c.er)+'</td>'+
-          '<td class="r num">'+(c.idx!==null?n2.format(c.idx)+'×':'<small style="color:var(--muted)">—</small>')+'</td><td class="r num">'+costo(c.cpv)+'</td><td class="r num"><b>'+copM(c.t.emv)+'</b></td>'+
-          '<td class="r num">'+(c.roi!==null?roiTxt(c.roi)+(c.roiNote?'<small style="color:var(--muted);display:block">('+c.roiNote+')</small>':''):'<small style="color:var(--muted)">—</small>')+'</td></tr>';}).join('')+
-      '</tbody></table></div></section>'+
+      (c.idx===null&&!c.charts.length?'':sec('Frente a su contenido habitual','Las reproducciones de cada pieza de LCI junto a las de sus otras publicaciones del mismo tipo.')+
+        (c.idx===null?'':chartCard(c,(multi?'Reel de LCI del '+c.videos[0].name.toLowerCase():'Reel de LCI')+' frente a sus últimos '+c.reels.length+' reels','reel',
+          (c.why.length?'<ul class="why">'+c.why.map(function(x){return '<li><span class="m">'+x[0]+'</span><div><b>'+x[1]+'</b>'+x[2]+'</div></li>';}).join('')+'</ul>':'')))+
+        c.charts.map(function(g){var sh=g.kind==='short';return chartCard(g,sh?'Short de LCI frente a sus últimos '+g.reels.length+' shorts de YouTube':'Reel de LCI del '+g.name.toLowerCase()+' frente a sus últimos '+g.reels.length+' reels',sh?'short':'reel',
+          '<p class="callout">Rindió <b>'+n2.format(g.idx)+'×</b> frente a la mediana de sus otros '+(sh?'shorts':'reels')+' ('+k(g.med)+').'+(g.note?' '+g.note:'')+'</p>');}).join(''))+
 
-      '<section class="panel" aria-labelledby="h-pp"><h2 id="h-pp">Publicaciones por EMV</h2><div class="tw"><table>'+
-        '<thead><tr><th>#</th><th>Publicación</th><th>Influencer</th><th>Tipo</th><th class="r">Reproducciones</th><th class="r">Me gusta</th><th class="r">Comentarios</th><th class="r">Engagement</th><th class="r">CPV</th><th class="r">CPE</th><th class="r">EMV</th></tr></thead><tbody>'+
-        POSTS.map(function(p,i){var c=byId(p.creator); return '<tr><td class="rk">'+(i+1)+'</td>'+
-          '<td><div class="cell">'+net(p)+'<span><b>'+p.format+' · <a href="'+p.url+'" target="_blank" rel="noopener">ver</a></b><small>'+p.date+'</small></span></div></td>'+
-          '<td><button type="button" class="go" data-go="'+c.id+'">'+c.name+'</button></td><td><small style="color:var(--muted)">'+p.type+'</small></td>'+
-          '<td class="r num">'+int(p.views)+'</td><td class="r num">'+ax(p,'likes')+int(p.likes)+'</td><td class="r num">'+int(p.comments)+'</td><td class="r num">'+pct(p.er)+'</td><td class="r num">'+costo(p.cpv)+'</td><td class="r num">'+costo(p.cpe)+'</td><td class="r num"><b>'+copM(p.emv)+'</b></td></tr>';}).join('')+
-      '</tbody></table></div><p class="hint">EMV = me gusta × '+cop(V.like)+' + comentarios × '+cop(V.comment)+' + compartidos × '+cop(V.share)+' + guardados × '+cop(V.save)+', valores de referencia de LCI. Compartidos y guardados se leen en TikTok; en las ráfagas, los datos vienen de los Insights del talento.</p></section>'+
-      '<footer>© 2026 Datalítica Colombia S.A.S.</footer>';
+      (!tk?'':sec('Lo que dice la gente','Leímos '+tk.read+pl(tk.read,' comentario',' comentarios')+' del público y los clasificamos.')+
+        '<div class="duo"><section class="card"><h3>Comentarios con más me gusta</h3><ul class="quotes">'+c.top.map(function(q){return '<li><q>'+q[0]+'</q><small>'+int(q[1])+' me gusta</small></li>';}).join('')+'</ul></section>'+
+        '<section class="card"><h3>Balance de la conversación</h3><p class="score num">'+pct0(tk.pos/tk.read)+'</p><p class="hint">de los comentarios leídos son positivos</p>'+
+          '<div class="balbar" role="img" aria-label="'+tk.pos+' positivos, '+tk.neu+' neutros, '+tk.neg+' críticos"><i class="p" style="width:'+w(tk.pos)+'"></i>'+(tk.neu?'<i class="u" style="width:'+w(tk.neu)+'"></i>':'')+(tk.neg?'<i class="x" style="width:'+w(tk.neg)+'"></i>':'')+'</div>'+
+          '<div class="legend"><span><i class="dot p"></i>'+tk.pos+' positivos</span><span><i class="dot u"></i>'+tk.neu+' neutros</span><span><i class="dot x"></i>'+tk.neg+pl(tk.neg,' crítico',' críticos')+'</span></div><p class="callout">'+tk.note+'</p></section></div>')+
+
+      sec('Conclusiones','Lo que deja su participación, con el dato que lo respalda.')+
+      '<section class="card"><ul class="concl">'+
+        '<li>'+(multi
+          ? 'Sus '+c.videos.length+' videos sumaron <b>'+int(c.t.views)+' reproducciones</b> en '+lista(c.nets)+' ('+c.videos.map(function(v){return v.name.toLowerCase()+': '+int(v.views);}).join('; ')+'), con un engagement de '+pct(c.er)+'.'+(c.videos.some(function(v){return v.noViews.length;})?' Facebook no muestra reproducciones públicas: sus me gusta y comentarios sí suman al EMV.':'')
+          : c.posts.length>1 ? (c.done>1?'Sus '+c.done+' salidas sumaron':'Su salida sumó')+' <b>'+int(c.t.views)+' reproducciones</b> ('+c.posts.map(function(p){return etiqueta(p)+': '+int(p.views);}).join(', ')+'), con un engagement de '+pct(c.er)+'.'
+          : 'El reel sumó <b>'+int(c.t.views)+' reproducciones</b>, equivalentes al '+pct(c.reach)+' de sus seguidores, con un engagement de '+pct(c.er)+'.')+'</li>'+
+        (c.idx!==null?'<li>'+(multi?'Su reel de Instagram del '+c.videos[0].name.toLowerCase()+' rindió':c.nets.length>1?'Su reel de Instagram rindió':'Rindió')+' <b>'+n2.format(c.idx)+'× frente a su contenido habitual</b>'+(c.isMin?': fue el de menos reproducciones entre sus últimos '+c.reels.length+' reels':'')+'. '+c.cause+'</li>':'')+
+        c.charts.map(function(g){return '<li>'+(g.kind==='short'?'Su short de YouTube rindió':'Su reel de Instagram del '+g.name.toLowerCase()+' rindió')+' <b>'+n2.format(g.idx)+'× frente a su contenido habitual</b>'+(g.kind==='short'&&g.isMin?': fue el de menos reproducciones entre sus últimos '+g.reels.length+' shorts':'')+' (mediana de sus otros '+(g.kind==='short'?'shorts':'reels')+': '+k(g.med)+').'+(g.note?' '+g.note:'')+'</li>';}).join('')+
+        (tk?'<li>La conversación fue <b>favorable</b>: '+c.talkLine+'</li>':'')+
+        c.notes.map(function(x){return '<li>'+x+'</li>';}).join('')+
+        '<li>Generó un <b>EMV de '+cop(c.t.emv)+'</b> (me gusta × '+cop(V.like)+' + comentarios × '+cop(V.comment)+(c.posts.some(function(p){return p.shares||p.saves;})?' + compartidos × '+cop(V.share)+' y guardados × '+cop(V.save):'')+'). '+
+          (c.roi!==null?'Con un pago de '+cop(c.payShown)+', el ROI fue de '+roiTxt(c.roi)+(c.roiNote?' ('+c.roiNote+' para tener su ROI completo; estamos a la espera de esa información)':'')+'.':'El ROI se calcula cuando LCI confirme el valor pagado.')+'</li>'+
+      '</ul></section>'+
+      (multi?videosHtml(c):'')+FOOT;
   }
 
-  var TABS = ['todas'].concat(C.map(function(c){return c.id;}));
-  window.REPORT_TABS = TABS;   // lo usa scripts/render_pdf.py
-  var tabs = document.getElementById('tabs');
-  tabs.innerHTML = '<button type="button" class="tab" role="tab" id="tab-todas" aria-controls="view"><span class="av all">'+LOGO+'</span>Todas las publicaciones</button>' +
-    C.map(function(c){return '<button type="button" class="tab" role="tab" id="tab-'+c.id+'" aria-controls="view"><span class="av">'+face(c)+'</span>'+c.name+'</button>';}).join('');
+  // ---------- Resumen ----------
+  function renderAll(){
+    var topC=CS.slice().sort(function(a,b){return b.t.emv-a.t.emv;})[0], topV=CS.slice().sort(function(a,b){return b.t.views-a.t.views;})[0];
+    var topE=CS.slice().sort(function(a,b){return b.er-a.er;})[0], topN=NETS.slice().sort(function(a,b){return b.views-a.views;})[0];
+    var pend=CS.filter(function(c){return c.roiNote;});
+    var max=Math.max.apply(null,CS.map(function(c){return Math.max(c.t.emv,c.payShown||0);}));
+    var bar=function(cls,v,label){return '<div class="b"><span class="track"><span class="fill '+cls+'" role="img" aria-label="'+label+': '+cop(v)+'" style="width:'+(v/max*100).toFixed(1)+'%"></span></span><span class="num">'+copM(v)+'</span></div>';};
+    var ganan=CS.filter(function(c){return c.roi!==null&&c.roi>=0;}), conRoi=CS.filter(function(c){return c.roi!==null;});
+    var clics=CS.filter(function(c){return c.t.clicks;}), totClics=clics.reduce(function(s,c){return s+c.t.clicks;},0);
+    var conv=CS.reduce(function(s,c){if(c.talk){s.read+=c.talk.read;s.pos+=c.talk.pos;s.neg+=c.talk.neg;}return s;},{read:0,pos:0,neg:0});
+    var finds=['<article class="card find hi"><span class="v num">'+pct0(topC.t.emv/T.emv)+'</span><h3>'+topC.name+' concentra el valor mediático</h3><p>Generó '+copM(topC.t.emv)+' de los '+copM(T.emv)+' de la campaña'+(topC.roi!==null?', con un ROI de '+roiTxt(topC.roi):'')+'.</p></article>'];
+    if(totClics) finds.push('<article class="card find"><span class="v num">'+int(totClics)+'</span><h3>Clics al enlace de LCI</h3><p>Llegaron por las publicaciones de '+lista(clics.map(function(c){return c.name;}))+'. El EMV no les asigna valor.</p></article>');
+    if(conv.read) finds.push('<article class="card find"><span class="v num">'+pct0(conv.pos/conv.read)+'</span><h3>Comentarios positivos</h3><p>'+conv.pos+' de los '+conv.read+' comentarios leídos son positivos y '+(conv.neg===0?'ninguno es crítico':conv.neg+pl(conv.neg,' es crítico',' son críticos'))+'.</p></article>');
+
+    document.getElementById('view').innerHTML =
+      '<section class="hero" aria-label="Campaña"><span class="av">'+LOGO+'</span><div class="hero-t"><h1>Reporte de campaña de influencers</h1>'+
+        '<div class="sub"><span><b>'+CS.length+'</b> '+pl(CS.length,'influencer','influencers')+'</span><span><b>'+POSTS.length+'</b> publicaciones pagas</span><span><b class="num">'+int(T.fol)+'</b> seguidores combinados</span><span>'+lista(NETS.map(function(n){return n.name;}))+'</span></div></div></section>'+
+
+      sec('La campaña en cifras','Cuánto valor generó el contenido, cuánto se vio y cómo reaccionó la gente. Debajo de cada cifra, lo que significa.')+
+      kpis([
+        {hi:1,k:'EMV total',ic:'money',v:copM(T.emv),d:'Valor mediático en COP',ins:topC.name+' generó el <b>'+pct0(topC.t.emv/T.emv)+'</b>.'},
+        {k:'Reproducciones',ic:'eye',v:int(T.views),d:'En '+lista(NETS.map(function(n){return n.name;})),ins:topV.name+' aportó el <b>'+pct0(topV.t.views/T.views)+'</b>. '+topN.name+' reúne el <b>'+pct(topN.views/T.views)+'</b>.'},
+        {k:'Interacciones',ic:'heart',v:int(T.inter),d:ax(T,'likes')+int(T.likes)+' me gusta y '+int(T.comments)+' comentarios',ins:'El <b>'+pct0(T.likes/T.inter)+'</b> son me gusta.'},
+        {k:'Engagement',ic:'rate',v:pct(T.inter/T.views),d:'Interacciones ÷ reproducciones',ins:'El más alto es el de '+topE.name+', con <b>'+pct(topE.er)+'</b>.'},
+        T.roi!==null
+          ? {k:'ROI',ic:'roi',v:roiTxt(T.roi),cls:T.roi>=0?'good':'warn',d:'Inversión: '+copM(T.pay),ins:porPeso(T.emv,T.pay)+(pend.length?' Es parcial: '+pend.map(function(c){return 'a '+c.name+' '+c.roiNote;}).join('; ')+'.':'')}
+          : {k:'ROI',ic:'roi',v:'—',d:'Pendiente del valor pagado'}
+      ])+
+      '<div class="duo">'+
+        (T.budget?'<section class="card exec" aria-label="Ejecución del presupuesto"><div><h3>Ejecución del presupuesto</h3><span class="v num">'+pct((T.pay||0)/T.budget)+'</span></div><div>'+meter((T.pay||0)/T.budget,pct((T.pay||0)/T.budget)+' ejecutado')+
+          '<p><b>'+copM(T.pay||0)+'</b> ejecutados de <b>'+copM(T.budget)+'</b>. <b>'+T.done+' de '+T.budgetActions+'</b> salidas publicadas.</p></div></section>':'')+
+        '<section class="card" aria-label="Costos"><div class="ng" style="grid-template-columns:1fr 1fr"><div><span>CPV, costo por reproducción</span><b class="num" style="font-size:26px">'+costo(T.cpv)+'</b></div><div><span>CPE, costo por interacción</span><b class="num" style="font-size:26px">'+costo(T.cpe)+'</b></div></div></section>'+
+      '</div>'+
+
+      sec('Influencer por influencer y red por red','Qué devolvió cada inversión y qué aportó cada plataforma.')+
+      '<div class="duo"><section class="card"><h3>Valor generado frente a inversión</h3><p class="hint">A la derecha, el ROI de las salidas publicadas. El nombre abre su detalle.</p>'+
+        '<div class="legend"><span><i class="dot fill emv"></i>EMV</span><span><i class="dot fill inv"></i>Inversión</span></div>'+
+        CS.map(function(c){return '<div class="crow"><div class="cname"><span class="av" aria-hidden="true">'+face(c)+'</span><span><button type="button" class="go" data-go="'+c.id+'">'+c.name+'</button><small>'+c.done+' de '+c.actions+pl(c.actions,' salida',' salidas')+'</small></span></div>'+
+          '<div class="bars">'+bar('emv',c.t.emv,'EMV')+(c.payShown?bar('inv',c.payShown,'Inversión'):'')+'</div>'+
+          '<div class="res"><b class="num '+(c.roi===null?'':c.roi>=0?'good':'warn')+'">'+(c.roi!==null?roiTxt(c.roi):'—')+'</b><small>'+(c.roiNote?'ROI parcial':'ROI')+'</small></div></div>';}).join('')+
+        (conRoi.length?'<p class="callout">'+(ganan.length
+          ? 'En las salidas publicadas, el EMV superó la inversión en <b>'+ganan.length+' de '+conRoi.length+'</b> influencers: '+lista(ganan.map(function(c){return c.name;}))+'.'
+          : 'En las salidas publicadas, el EMV aún no supera la inversión de ningún influencer.')+'</p>':'')+'</section>'+
+      '<section class="card"><h3>Resultados por red</h3>'+NETS.map(function(n){return '<div class="nrow"><div class="nh">'+net(n)+'<span><b>'+n.name+'</b><small>'+n.creators+pl(n.creators,' influencer',' influencers')+', '+formatos(n.formats)+'</small></span></div>'+
+        '<div class="ng"><div><b class="num">'+copM(n.emv)+'</b><span>EMV</span></div><div><b class="num">'+int(n.views)+'</b><span>Reproducciones</span></div><div><b class="num">'+pct(n.er)+'</b><span>Engagement</span></div></div></div>';}).join('')+'</section></div>'+
+
+      sec('Hallazgos','Lo más importante de la campaña hasta hoy.')+'<section class="finds" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">'+finds.join('')+'</section>'+
+
+      sec('Detalle','Todas las cifras por influencer y por publicación, para consultar. Resaltado, el mayor EMV.')+
+      '<section class="card"><h3>Influencers por EMV</h3><div class="tw"><table><thead><tr><th>Influencer</th><th>Nicho</th><th class="r">Seguidores</th><th class="r">Salidas publicadas</th><th class="r">Valor por salida</th><th class="r">Engagement</th><th class="r">Frente a su contenido</th><th class="r">CPV</th><th class="r">EMV</th><th class="r">ROI</th></tr></thead><tbody>'+
+        CS.map(function(c,i){return '<tr'+(i?'':' class="top1"')+'><td><div class="cell"><span class="av" aria-hidden="true">'+face(c)+'</span><span><button type="button" class="go" data-go="'+c.id+'">'+c.name+'</button><small>@'+c.handle+'</small></span></div></td><td>'+c.niche+'</td><td class="r num">'+int(c.followers)+'</td><td class="r num">'+c.done+' de '+c.actions+'</td><td class="r num">'+costo(c.perAction)+'</td><td class="r num">'+pct(c.er)+'</td><td class="r num">'+(c.idx!==null?n2.format(c.idx)+'×':'—')+'</td><td class="r num">'+costo(c.cpv)+'</td><td class="r num"><b>'+copM(c.t.emv)+'</b></td><td class="r num">'+(c.roi!==null?roiTxt(c.roi)+(c.roiNote?'<small>Parcial</small>':''):'—')+'</td></tr>';}).join('')+'</tbody></table></div></section>'+
+      '<section class="card"><h3>Publicaciones por EMV</h3><div class="tw"><table><thead><tr><th>Publicación</th><th>Influencer</th><th>Tipo</th><th class="r">Reproducciones</th><th class="r">Me gusta</th><th class="r">Comentarios</th><th class="r">Engagement</th><th class="r">CPV</th><th class="r">CPE</th><th class="r">EMV</th></tr></thead><tbody>'+
+        POSTS.map(function(p,i){var c=byId(p.creator);return '<tr'+(i?'':' class="top1"')+'><td><div class="cell">'+net(p)+'<span><a href="'+p.url+'" target="_blank" rel="noopener">'+p.format+' en '+p.netName+'</a><small>'+p.date+'</small></span></div></td><td><button type="button" class="go" style="font-size:13.5px" data-go="'+c.id+'">'+c.name+'</button></td><td>'+p.type+'</td><td class="r num">'+vw(p.views)+'</td><td class="r num">'+ax(p,'likes')+int(p.likes)+'</td><td class="r num">'+int(p.comments)+'</td><td class="r num">'+pctv(p.er)+'</td><td class="r num">'+costo(p.cpv)+'</td><td class="r num">'+costo(p.cpe)+'</td><td class="r num"><b>'+copM(p.emv)+'</b></td></tr>';}).join('')+
+      '</tbody></table></div><p class="hint">EMV = me gusta × '+cop(V.like)+' + comentarios × '+cop(V.comment)+' + compartidos × '+cop(V.share)+' + guardados × '+cop(V.save)+', valores de referencia de LCI. Los datos de las ráfagas vienen de los Insights del talento.</p></section>'+FOOT;
+  }
+
+  // Período: del mes de la primera publicación al de la última
+  (function(){
+    var M=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+    var f=POSTS.map(function(p){var x=p.date.split(' ');return +x[2]*12+M.indexOf(x[1]);}).filter(function(x){return x>0;});
+    if(!f.length) return;
+    var a=Math.min.apply(null,f), b=Math.max.apply(null,f), m=function(x){return M[x%12];}, y=function(x){return Math.floor(x/12);};
+    var t=a===b?m(a)+' '+y(a):y(a)===y(b)?m(a)+' a '+m(b)+' '+y(b):m(a)+' '+y(a)+' a '+m(b)+' '+y(b);
+    document.getElementById('period').textContent=t.charAt(0).toUpperCase()+t.slice(1);
+  })();
+
+  var TABS=['todas'].concat(C.map(function(c){return c.id;}));
+  window.REPORT_TABS=TABS;   // lo usa scripts/render_pdf.py
+  var tabs=document.getElementById('tabs');
+  tabs.innerHTML='<button type="button" class="tab" role="tab" id="tab-todas" aria-controls="view"><span class="av" aria-hidden="true">'+LOGO_DECO+'</span>Resumen</button>'+
+    C.map(function(c){return '<button type="button" class="tab" role="tab" id="tab-'+c.id+'" aria-controls="view"><span class="av" aria-hidden="true">'+face(c)+'</span>'+c.name+'</button>';}).join('');
   function select(id, focus){
-    var c = byId(id), tid = c ? c.id : 'todas';
-    Array.prototype.forEach.call(tabs.children, function(b){var on=b.id==='tab-'+tid; b.setAttribute('aria-selected',on); b.tabIndex=on?0:-1; if(on&&focus) b.focus();});
+    var c=byId(id), tid=c?c.id:'todas';
+    Array.prototype.forEach.call(tabs.children,function(b){
+      var on=b.id==='tab-'+tid; b.setAttribute('aria-selected',on); b.tabIndex=on?0:-1;
+      if(on){ tabs.scrollLeft=b.offsetLeft-tabs.offsetLeft-16; if(focus) b.focus(); }
+    });
     document.getElementById('view').setAttribute('aria-labelledby','tab-'+tid);
-    if (c) render(c); else renderAll();
+    if(c) render(c); else renderAll();
     document.getElementById('pdf').setAttribute('href','pdf/'+tid+'.pdf');
     try{ history.replaceState(null,'','#'+tid); }catch(e){}
   }
-  tabs.addEventListener('click', function(e){var b=e.target.closest('.tab'); if(b) select(b.id.slice(4));});
-  document.getElementById('view').addEventListener('click', function(e){var b=e.target.closest('[data-go]'); if(b){ select(b.getAttribute('data-go')); window.scrollTo(0,0); }});
-  tabs.addEventListener('keydown', function(e){
+  tabs.addEventListener('click',function(e){var b=e.target.closest('.tab'); if(b){ select(b.id.slice(4)); window.scrollTo(0,0); }});
+  document.getElementById('view').addEventListener('click',function(e){var b=e.target.closest('[data-go]'); if(b){ select(b.getAttribute('data-go')); window.scrollTo(0,0); }});
+  tabs.addEventListener('keydown',function(e){
     if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft') return;
-    var i = TABS.indexOf(tabs.querySelector('[aria-selected="true"]').id.slice(4));
-    i = (i + (e.key==='ArrowRight'?1:-1) + TABS.length) % TABS.length; select(TABS[i], true);
+    var i=TABS.indexOf(tabs.querySelector('[aria-selected="true"]').id.slice(4));
+    select(TABS[(i+(e.key==='ArrowRight'?1:-1)+TABS.length)%TABS.length], true);
   });
-  window.addEventListener('hashchange', function(){ select((location.hash||'').slice(1)); });
+  window.addEventListener('hashchange',function(){ select((location.hash||'').slice(1)); });
   select((location.hash||'').slice(1));
 })();
 </script>
