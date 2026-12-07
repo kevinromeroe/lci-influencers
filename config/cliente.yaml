@@ -26,6 +26,10 @@ emv:
     comment: 20387
     share: 23979
     save: 26328
+  # Valores por industria (nicho). Los influencers cuyo nicho no está aquí usan `valores`.
+  # «Diseño de interiores y arquitectura»: aprobado por LCI según Kevin, 7-dic-2026 (el valor general no cambia).
+  por_industria:
+    "Diseño de interiores y arquitectura": {like: 20320, comment: 29633, share: 34853, save: 38268}
 
 # =============================================================
 # Reglas analíticas

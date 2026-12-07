@@ -118,6 +118,12 @@ def _barra_lci_al_dia(base: list[dict[str, Any]], k: int, pubs_cfg: list[dict[st
 
 
 def _creator(c: dict[str, Any], v: dict[str, int]) -> dict[str, Any]:
+    out = _creator_base(c, v)
+    out["values"] = v
+    return out
+
+
+def _creator_base(c: dict[str, Any], v: dict[str, int]) -> dict[str, Any]:
     entregas = c.get("entregas")
     if entregas:   # varios videos (pedidos), cada uno con su valor y sus salidas (Siberek, 24-nov-2026)
         share, done, actions, pend_txt = {}, 0, 0, []
@@ -257,7 +263,8 @@ def build_data(client: dict[str, Any], campaign: dict[str, Any],
     v = client["emv"]["valores"]
     if capture:
         campaign = apply_capture(campaign, capture, client["analytics"]["baseline_reels"])
-    creators = [_creator(c, v) for c in campaign["creators"]]
+    por_industria = client["emv"].get("por_industria") or {}
+    creators = [_creator(c, por_industria.get(c["niche"], v)) for c in campaign["creators"]]
 
     # Solo los influencers del presupuesto de la campaña suman al resumen; los demás quedan en su pestaña.
     inside = [c for c in creators if c["summary"]]

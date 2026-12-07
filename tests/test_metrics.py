@@ -15,7 +15,7 @@ VALORES_VIGENTES = {"like": 13980, "comment": 20387, "share": 23979, "save": 263
 
 def cliente_ficha():
     c = load_client()
-    c["emv"] = dict(c["emv"], valores=dict(VALORES_FICHA))
+    c["emv"] = dict(c["emv"], valores=dict(VALORES_FICHA), por_industria={})
     return c
 
 
@@ -40,6 +40,17 @@ class CuadreOctubre(unittest.TestCase):
     def test_benchmark_vigente_en_config(self):
         # Valores nuevos aprobados por LCI (confirmado por Kevin, 7-dic-2026)
         self.assertEqual(load_client()["emv"]["valores"], VALORES_VIGENTES)
+
+    def test_benchmark_por_industria(self):
+        # Interiores y arquitectura tiene valores propios (aprobado por LCI según Kevin, 7-dic-2026);
+        # los demás nichos usan el valor general.
+        d = build_data(load_client(), load_campaign("2026-10"))
+        by = {c["handle"]: c for c in d["creators"]}
+        interiores = load_client()["emv"]["por_industria"]["Diseño de interiores y arquitectura"]
+        self.assertEqual(by["zambo.design"]["values"], interiores)
+        self.assertEqual(by["estebango__"]["values"], interiores)
+        self.assertEqual(by["unareinadeldrama"]["values"], VALORES_VIGENTES)
+        self.assertEqual(by["siberekk"]["values"], VALORES_VIGENTES)
 
     def test_esteban_go(self):
         c = self.by["estebango__"]
