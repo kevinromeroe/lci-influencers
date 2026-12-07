@@ -21,10 +21,11 @@ client:
 emv:
   moneda: COP
   valores:
-    like: 7200
-    comment: 10500
-    share: 12350
-    save: 13560
+    # Valores nuevos aprobados por LCI (confirmado por Kevin, 7-dic-2026). Antes: 7.200 / 10.500 / 12.350 / 13.560.
+    like: 13980
+    comment: 20387
+    share: 23979
+    save: 26328
 
 # =============================================================
 # Reglas analíticas

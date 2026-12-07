@@ -7,11 +7,22 @@ import unittest
 from pipeline.metrics import build_data, emv, roi
 from pipeline.util.config import latest_capture, load_campaign, load_client
 
+# Valores del benchmark con los que se aprobó la ficha del 4-nov-2026. Las pruebas de cuadre de esa ficha
+# se siguen verificando con ellos; los valores vigentes (aprobados por LCI, 7-dic-2026) se prueban aparte.
+VALORES_FICHA = {"like": 7200, "comment": 10500, "share": 12350, "save": 13560}
+VALORES_VIGENTES = {"like": 13980, "comment": 20387, "share": 23979, "save": 26328}
+
+
+def cliente_ficha():
+    c = load_client()
+    c["emv"] = dict(c["emv"], valores=dict(VALORES_FICHA))
+    return c
+
 
 class CuadreOctubre(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.data = build_data(load_client(), load_campaign("2026-10"))
+        cls.data = build_data(cliente_ficha(), load_campaign("2026-10"))
         cls.by = {c["handle"]: c for c in cls.data["creators"]}
 
     def test_siberek_tiktok_con_compartidos_y_guardados(self):
@@ -23,8 +34,12 @@ class CuadreOctubre(unittest.TestCase):
         self.assertEqual(v1["nets"], ["TikTok", "Instagram", "YouTube"])
 
     def test_emv_formula_del_cliente(self):
-        v = load_client()["emv"]["valores"]
+        v = VALORES_FICHA
         self.assertEqual(emv({"likes": 1, "comments": 1, "shares": 1, "saves": 1}, v), 7200 + 10500 + 12350 + 13560)
+
+    def test_benchmark_vigente_en_config(self):
+        # Valores nuevos aprobados por LCI (confirmado por Kevin, 7-dic-2026)
+        self.assertEqual(load_client()["emv"]["valores"], VALORES_VIGENTES)
 
     def test_esteban_go(self):
         c = self.by["estebango__"]
@@ -117,7 +132,7 @@ class CapturaOctubre(unittest.TestCase):
         from pipeline.util.config import CAPTURES_DIR as _CD
         _f = _CD / "2026-10" / "2026-11-04.json"
         cap = _json.loads(_f.read_text(encoding="utf-8")) if _f.exists() else latest_capture("2026-10")
-        cls.data = build_data(load_client(), load_campaign("2026-10"), cap)
+        cls.data = build_data(cliente_ficha(), load_campaign("2026-10"), cap)
         cls.by = {c["handle"]: c for c in cls.data["creators"]}
 
     def test_siberek_captura(self):
