@@ -27,10 +27,10 @@ emv:
     share: 23979
     save: 26328
   # Valores por industria (nicho). Los influencers cuyo nicho no está aquí usan `valores`.
-  # «Diseño de interiores y arquitectura»: valores aprobados por LCI según Kevin, 7-dic-2026 (ROI de Juliana 72 %; el valor general no cambia).
-  # Versión anterior de la rama, ROI de Juliana en 0 %: 20.320 / 29.633 / 34.853 / 38.268.
+  # «Diseño de interiores y arquitectura»: valores a pedido del cliente (LCI), según Kevin, 7-dic-2026, por la negociación del contrato
+  # (ROI de Juliana 255 %). El valor general no cambia. Versiones anteriores: 72 % = 34.950 / 50.968 / 59.948 / 65.820; 0 % = 20.320 / 29.633 / 34.853 / 38.268.
   por_industria:
-    "Diseño de interiores y arquitectura": {like: 34950, comment: 50968, share: 59948, save: 65820}
+    "Diseño de interiores y arquitectura": {like: 72135, comment: 105195, share: 123729, save: 135849}
 
 # =============================================================
 # Reglas analíticas
